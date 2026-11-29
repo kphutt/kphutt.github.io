@@ -13,11 +13,12 @@
 # /robots.txt, a few hundred bytes, so they add almost no outbound data.
 #
 # explorables.kphutt.com (explorables.tf) is watched too, by its own check of the same
-# /robots.txt (kphutt/explorables generates it). Both alerts cover it.
+# /robots.txt (kphutt/explorables generates it). explainables.kphutt.com, the same service
+# under its new name, has a check of its own. Both alerts cover both names.
 #
 # Cost: $0. Uptime checks get 1,000,000 free executions a month per billing account, and each
-# region counts as one execution per period. 3 names x 3 regions x one check per 15 minutes
-# is about 26,000 a month. Alert policies on uptime metrics are not charged, even after
+# region counts as one execution per period. 4 names x 3 regions x one check per 15 minutes
+# is about 35,000 a month. Alert policies on uptime metrics are not charged, even after
 # Google starts charging for alerting (not before 2027-09-01). Source:
 # https://cloud.google.com/stackdriver/pricing (uptime-check execution, alerting).
 
@@ -186,10 +187,11 @@ resource "google_monitoring_alert_policy" "site_down" {
          - kphutt.com AAAA: 2001:4860:4802:32::15, 2001:4860:4802:34::15, 2001:4860:4802:36::15, 2001:4860:4802:38::15
          - www.kphutt.com CNAME: ghs.googlehosted.com
          - explorables.kphutt.com CNAME: ghs.googlehosted.com
+         - explainables.kphutt.com CNAME: ghs.googlehosted.com
 
          If they differ, compare with infra/dns.tf (infra/README.md, "Production DNS").
       2. Check the Cloudflare records are DNS-only (not proxied). See AGENTS.md, "Do not turn the DNS proxy on".
-      3. Check the domain mapping status (`gcloud beta run domain-mappings describe --domain <name> --region ${var.region} --project ${var.project_id}`) and the service `${var.service_name}` (for explorables.kphutt.com, the service `${google_cloud_run_v2_service.explorables.name}`). The status can lag behind what is served, so trust a real HTTPS request over it. For a bad deploy, run the `rollback.yml` workflow with service `site` for kphutt.com or www, or `explorables` for explorables.kphutt.com.
+      3. Check the domain mapping status (`gcloud beta run domain-mappings describe --domain <name> --region ${var.region} --project ${var.project_id}`) and the service `${var.service_name}` (for explorables.kphutt.com and explainables.kphutt.com, the service `${google_cloud_run_v2_service.explorables.name}`). The status can lag behind what is served, so trust a real HTTPS request over it. For a bad deploy, run the `rollback.yml` workflow with service `site` for kphutt.com or www, or `explorables` for explorables.kphutt.com and explainables.kphutt.com.
       4. If the cost cutoff has turned the site off (cost-cutoff.md), this alert is expected. Reopen the site per that doc.
     EOT
   }
@@ -230,9 +232,9 @@ resource "google_monitoring_alert_policy" "cert_expiring" {
       What it means: the certificate served for the host named in this alert has fewer than ${var.uptime_cert_expiry_days} days left. For www, that is kphutt.com's certificate, because the check follows www's redirect to kphutt.com. This alert does not cover www's own certificate. If it expires before Google replaces it, browsers will refuse the site.
 
       What to do:
-      1. Check that public DNS still points at Google, with the records in infra/dns.tf. kphutt.com should have four A and four AAAA records, and www and explorables should each be a CNAME to ghs.googlehosted.com.
+      1. Check that public DNS still points at Google, with the records in infra/dns.tf. kphutt.com should have four A and four AAAA records, and www, explorables and explainables should each be a CNAME to ghs.googlehosted.com.
       2. Also check that the records are DNS-only (not proxied). Google renews only while DNS points at it and is not proxied. See AGENTS.md, "Do not turn the DNS proxy on".
-      3. Check the mapping for kphutt.com (`gcloud beta run domain-mappings describe --domain kphutt.com --region ${var.region} --project ${var.project_id}`), and the same for www.kphutt.com and explorables.kphutt.com. While the certificate is pending, its CertificateProvisioned condition gives Google's reason.
+      3. Check the mapping for kphutt.com (`gcloud beta run domain-mappings describe --domain kphutt.com --region ${var.region} --project ${var.project_id}`), and the same for www.kphutt.com, explorables.kphutt.com and explainables.kphutt.com. While the certificate is pending, its CertificateProvisioned condition gives Google's reason.
       4. If DNS and the proxy are right but the certificate is still not replaced with a week left, recreate the mapping. First, in a reviewed pull request, lift its `prevent_destroy` and the matching rule in scripts/check_infra.py. The site is unreachable at that name from the deletion until Google issues the new certificate.
     EOT
   }

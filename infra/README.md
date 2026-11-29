@@ -412,7 +412,7 @@ and that the redirect lands on a live page. Its certificate-expiry alert measure
 certificate. To watch another name, add it to `uptime_hostnames` in `infra/site.tfvars`.
 
 Cost is $0: uptime checks get 1,000,000 free executions a month per billing account (this
-setup uses about 26,000 with three names), alerts on uptime metrics are not charged, and
+setup uses about 35,000 with four names), alerts on uptime metrics are not charged, and
 `/robots.txt` is tiny ([pricing](https://cloud.google.com/stackdriver/pricing)).
 
 ## Cost
