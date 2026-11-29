@@ -131,6 +131,13 @@ override_resource {
   }
 }
 
+override_resource {
+  target = google_monitoring_uptime_check_config.explainables
+  values = {
+    uptime_check_id = "explainables-kphutt-com-ghi789"
+  }
+}
+
 variables {
   apex_verification_expected = "abc123def gv-mockedapex.dv.googlehosted.com"
   project_id                 = "test-site-project"
@@ -251,6 +258,10 @@ run "maps_explainables_kphutt_com_onto_the_same_service_by_one_cname" {
   assert {
     condition     = cloudflare_dns_record.services["explainables"].proxied == false
     error_message = "DNS only: a proxy breaks Google's certificate renewal (AGENTS.md)."
+  }
+  assert {
+    condition     = google_monitoring_uptime_check_config.explainables.monitored_resource[0].labels["host"] == "explainables.kphutt.com" && strcontains(google_monitoring_alert_policy.site_down.conditions[0].condition_threshold[0].filter, "explainables-kphutt-com-ghi789")
+    error_message = "The explainables uptime check watches the new host and is in the site-down alert."
   }
 }
 

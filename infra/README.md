@@ -93,8 +93,9 @@ Optional steps after the apply:
   the real one.
 - `--check-live MINUTES`: wait for every domain mapping in the project to be Ready and serve
   a valid certificate, then run `scripts/smoke.py` against the live site names
-  (`[live.smoke]` in `infra-apply.toml`). `explorables.kphutt.com` is waited for but
-  smoke-tested by its own repository's deploy. Needs `gcloud`.
+  (`[live.smoke]` in `infra-apply.toml`). `explorables.kphutt.com` and
+  `explainables.kphutt.com` are waited for but not smoke-tested here: the explorables
+  repository's deploy smoke-tests its origin, and each name has an uptime check. Needs `gcloud`.
 
 Exit codes: 0 done and clean, 1 usage or setup error, 2 a command failed, 3 the plan was refused, 4 applied but the
 second plan still shows changes, 5 the live check failed.
@@ -348,9 +349,8 @@ Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 `kphutt.com` is already verified. That record is in `dns.tf`'s service list, DNS only.
 
 `explainables.kphutt.com` is the same service under its new name: a second domain mapping
-onto it, and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime check follows
-once the new name serves a valid certificate. The cloud ids keep the name `explorables`. The
-old name stays mapped.
+onto it, a DNS-only CNAME and its own uptime check (all in `explorables.tf`, `dns.tf` and
+`uptime.tf`). The cloud ids keep the name `explorables`. The old name stays mapped.
 
 `--check-live` waits for every mapping, the new one included, and runs the live smoke tests
 only once all of them serve. Google issues the new name's certificate only after its CNAME
