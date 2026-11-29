@@ -156,7 +156,7 @@ resource "google_cloud_run_domain_mapping" "explorables" {
 # explorables to explainables; this second mapping puts the new name on the existing service
 # first, so nothing is lost while the old name keeps working. The cloud ids (service, registry,
 # deployer, WIF provider) keep the name explorables. The old name's mapping above stays, and
-# becomes a redirect to the new one in a later change.
+# now answers with a 301 to the new one.
 locals {
   explainables_mapping_records = {
     "cname" = { type = "CNAME", content = "ghs.googlehosted.com" }

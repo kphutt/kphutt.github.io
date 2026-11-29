@@ -16,7 +16,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
     them after review, and CI only deploys images. See `infra/README.md`.
   - `scripts/smoke.py`: run against a container or a Cloud Run candidate before it gets
     traffic.
-- Explorables: standalone interactive pages at `explorables.kphutt.com`, built and deployed
+- Explorables: standalone interactive pages at `explainables.kphutt.com`, built and deployed
   from their own repository, `kphutt/explorables`. Their Cloud Run service and its domain,
   DNS, alerts and deploy identity are in `infra/` here. See "Explorables" below.
 
@@ -26,7 +26,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
   output outlived it in working trees by four months)
 - PaperMod theme with custom homepage layout override (`layouts/index.html`)
 - No JavaScript at all on `kphutt.com`, inline or otherwise. No build tools beyond Hugo.
-  Interactive pages go to explorables.kphutt.com, on their own origin, from `kphutt/explorables`.
+  Interactive pages go to explainables.kphutt.com, on their own origin, from `kphutt/explorables`.
 - Content is markdown. Structure is in the content, not the theme.
 
 ## Commands
@@ -151,8 +151,8 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
 - `layouts/partials/templates/schema_json.html` writes the JSON-LD. The author is one Person,
   `https://kphutt.com/#person`, described on the home page from `params.description` and
   `[params.schema]` in `hugo.toml`, and referenced by that @id everywhere else on this site.
-  The owner's other sites, such as explorables.kphutt.com, can reference the same @id from
-  their own repositories, and explorables.kphutt.com does.
+  The owner's other sites, such as explainables.kphutt.com, can reference the same @id from
+  their own repositories, and explainables.kphutt.com does.
   `params.schema.sameAs` lists the profiles that show real work; `llms.txt` prints the same list.
   `params.schema.relMeOnly` lists profiles that only verify with `rel="me"` and are not claimed
   as the same person. The head partial emits `rel="me"` for both lists.
@@ -174,7 +174,8 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
 
 ## Explorables
 Standalone interactive pages: JavaScript, SVG, toggles and static files, nothing that runs on
-a server. They are served from `https://explorables.kphutt.com/<slug>/`.
+a server. They are served from `https://explainables.kphutt.com/<slug>/`. The old host,
+`explorables.kphutt.com`, answers with a 301 to the same path here.
 
 **Why a separate origin.** `kphutt.com`'s policy is `script-src 'none'`, and
 `scripts/check_build.py` fails any script. Putting script under a path on `kphutt.com` would

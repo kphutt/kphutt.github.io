@@ -9,7 +9,7 @@ name: Build and deploy
 # after 60 days without repository activity. If that happens, re-enable this workflow in the
 # Actions tab.
 #
-# explorables.kphutt.com is built, checked and deployed by its own repository,
+# explainables.kphutt.com is built, checked and deployed by its own repository,
 # kphutt/explorables. Its Cloud Run service and the rest of its infrastructure stay in infra/
 # here, so the `infra` job checks them.
 #

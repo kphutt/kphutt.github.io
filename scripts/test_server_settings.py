@@ -3,7 +3,7 @@
     python -m unittest discover -s scripts -p "test_*.py"
 
 Each test starts from a copy of the site's server config, turns one feature back on, leaves
-it out or misspells it, and checks the gate names it. explorables.kphutt.com's config is
+it out or misspells it, and checks the gate names it. explainables.kphutt.com's config is
 checked by the same rule in kphutt/explorables.
 """
 

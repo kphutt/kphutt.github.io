@@ -2,7 +2,7 @@ name: Roll back Cloud Run
 
 # Send 100% of the site's Cloud Run traffic (kphutt.com) to an earlier revision, by name. Run
 # it by hand from the Actions tab when a deploy passed its smoke test but is wrong anyway.
-# explorables.kphutt.com has its own rollback workflow, in kphutt/explorables. Like a deploy,
+# explainables.kphutt.com has its own rollback workflow, in kphutt/explorables. Like a deploy,
 # it is gated: the target revision is smoke-tested at its own tagged URL before it gets any
 # traffic, and refused if its image is gone from the registry. After the move, the `live`
 # tag follows it, so the registry's cleanup keeps the image now serving.
