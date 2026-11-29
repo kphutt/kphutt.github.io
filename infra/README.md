@@ -345,7 +345,7 @@ empty runtime account. The cost cutoff turns it off with the site, and the uptim
 watch its `robots.txt`.
 
 `explainables.kphutt.com` is the same service under its new name: a second domain mapping onto it,
-a DNS-only CNAME and its own uptime check (all in `explorables.tf`, `dns.tf` and `uptime.tf`). The
+and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime check follows once the new name serves a valid certificate. The
 cloud ids keep the name `explorables`. The old name stays mapped.
 
 Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
@@ -396,8 +396,8 @@ certificate):
   left (default 14). Google renews its managed certificates automatically, so this
   means it has not been renewed yet. Each alert says what to do.
 
-`kphutt.com` and `www.kphutt.com` are watched by default, and `explorables.kphutt.com` and `explainables.kphutt.com` by their own
-checks, which a setting of `uptime_hostnames` cannot drop. Google follows redirects and judges the final answer, so `www`, which
+`kphutt.com` and `www.kphutt.com` are watched by default, and `explorables.kphutt.com` by its own
+check, which a setting of `uptime_hostnames` cannot drop. Google follows redirects and judges the final answer, so `www`, which
 redirects to the apex, is held to the final 200. That still proves its certificate handshake
 and that the redirect lands on a live page. Its certificate-expiry alert measures the apex's
 certificate. To watch another name, add it to `uptime_hostnames` in `infra/site.tfvars`.
