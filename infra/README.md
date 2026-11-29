@@ -405,8 +405,8 @@ certificate):
   left (default 14). Google renews its managed certificates automatically, so this
   means it has not been renewed yet. Each alert says what to do.
 
-`kphutt.com` and `www.kphutt.com` are watched by default, and `explorables.kphutt.com` by its own
-check, which a setting of `uptime_hostnames` cannot drop. Google follows redirects and judges the final answer, so `www`, which
+`kphutt.com` and `www.kphutt.com` are watched by default, and `explorables.kphutt.com` and
+`explainables.kphutt.com` by checks of their own, which a setting of `uptime_hostnames` cannot drop. Google follows redirects and judges the final answer, so `www`, which
 redirects to the apex, is held to the final 200. That still proves its certificate handshake
 and that the redirect lands on a live page. Its certificate-expiry alert measures the apex's
 certificate. To watch another name, add it to `uptime_hostnames` in `infra/site.tfvars`.
