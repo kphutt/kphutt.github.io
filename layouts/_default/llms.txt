@@ -45,9 +45,9 @@ This is the personal site of {{ site.Params.author }}{{ with site.Params.schema.
 - [{{ index $profileNames (urls.Parse .).Host | default (urls.Parse .).Host }}]({{ . }})
 {{- end }}
 
-## Explorables
+## Explainables
 
-- [Explorables](https://explorables.kphutt.com/): interactive explainers he made that you can play with, starting with a backup-power storm test
+- [Explainables](https://explainables.kphutt.com/): interactive explainers he made that you can play with, starting with a backup-power storm test
 
 ## Home
 
