@@ -337,7 +337,8 @@ The guards:
 
 ## Explorables (`explorables.tf`, `explorables-repo.tf`)
 
-A second Cloud Run service, `explorables`, serves `explorables.kphutt.com`, on its own origin
+A second Cloud Run service, `explorables`, serves `explainables.kphutt.com` (the old name,
+`explorables.kphutt.com`, 301s there), on its own origin
 so the site keeps `script-src 'none'` (`AGENTS.md`, "Explorables"). Its pages, gate,
 container, deploy and rollback are in their own repository, `kphutt/explorables`. Its
 infrastructure is here, in the same state as the zone. The service has the site's shape:
