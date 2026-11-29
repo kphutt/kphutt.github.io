@@ -15,7 +15,7 @@ The plan this implements is [docs/design/site-move.md](../docs/design/site-move.
 | `dns.tf` | The zone's production DNS records at Cloudflare: the apex, `www`, mail, services and the Bluesky handle. The only file that may manage them |
 | `test-domain.tf` | The test name: domain mapping, its DNS record at Cloudflare, ownership proof. Off by default |
 | `site-domain.tf` | The live names: ownership proof for `kphutt.com`, and the mappings for `kphutt.com` and `www` |
-| `explorables.tf` | The explorables service and its mapping for `explorables.kphutt.com` |
+| `explorables.tf` | The explorables service and its mappings for `explorables.kphutt.com` and `explainables.kphutt.com` |
 | `explorables-repo.tf` | The explorables repository's own deployer, image repository and WIF provider |
 | `outputs.tf` | The values the deploy workflow needs as repository variables |
 | `../infra-apply.toml` | Settings for `scripts/apply_infra.py`: backend, 1Password references, steps |
@@ -259,8 +259,8 @@ Every record in the kphutt.com zone, except the test name's and kphutt.com's own
 - `cloudflare_dns_record.services` (list `local.service_records`): `lodestar.kphutt.com`, a
   CNAME to `ghs.googlehosted.com` for the lodestar service, which runs in its own Google
   Cloud project. Its domain mapping and certificate are managed there. And
-  `explorables.kphutt.com`, the same kind of CNAME, for this project's explorables service
-  (`explorables.tf` holds its mapping). In this list, the
+  `explorables.kphutt.com` and `explainables.kphutt.com`, the same kind of CNAME, for this
+  project's explorables service (`explorables.tf` holds their mappings). In this list, the
   guards below allow only CNAMEs to Google's mapping host, one label under the zone.
 - `cloudflare_dns_record.identity` (list `local.identity_records`): the Bluesky handle record,
   `_atproto.kphutt.com`, a TXT record whose value is `did=` and the DID of the account that
@@ -346,6 +346,19 @@ watch its `robots.txt`.
 
 Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 `kphutt.com` is already verified. That record is in `dns.tf`'s service list, DNS only.
+
+`explainables.kphutt.com` is the same service under its new name: a second domain mapping
+onto it, and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime check follows
+once the new name serves a valid certificate. The cloud ids keep the name `explorables`. The
+old name stays mapped.
+
+`--check-live` waits for every mapping, the new one included, and runs the live smoke tests
+only once all of them serve. Google issues the new name's certificate only after its CNAME
+resolves, which usually takes 15 to 60 minutes. So on the apply that creates it, an exit 5
+whose only `NOT` line is `explainables.kphutt.com` means the certificate is still coming, not
+that anything is wrong. Once it serves, run `python scripts/apply_infra.py --check-live 30`
+again: with nothing left to apply it only re-plans, then runs the live check and the smoke tests.
+(`--plan-only` stops before the live check.)
 
 Like `cloud-run.tf`, `explorables.tf` does not ignore `template[0].revision`, and the
 explorables deploy never names a revision (no `--tag` or `--revision-suffix` when it creates

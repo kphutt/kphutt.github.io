@@ -108,6 +108,21 @@ override_resource {
   }
 }
 
+# explainables.kphutt.com's mapping (explorables.tf) asks for one CNAME, as explorables does.
+override_resource {
+  target = google_cloud_run_domain_mapping.explainables
+  values = {
+    status = [{
+      conditions          = []
+      observed_generation = 1
+      mapped_route_name   = "explorables"
+      resource_records = [
+        { name = "explainables", type = "CNAME", rrdata = "ghs.googlehosted.com." },
+      ]
+    }]
+  }
+}
+
 # Its own id, so the alert filters can be seen to include it.
 override_resource {
   target = google_monitoring_uptime_check_config.explorables
@@ -213,6 +228,50 @@ run "maps_explorables_kphutt_com_by_one_cname" {
     condition     = cloudflare_dns_record.services["explorables"].proxied == false
     error_message = "DNS only: a proxy breaks Google's certificate renewal (AGENTS.md)."
   }
+}
+
+run "maps_explainables_kphutt_com_onto_the_same_service_by_one_cname" {
+  command = plan
+
+  assert {
+    condition     = google_cloud_run_domain_mapping.explainables.name == "explainables.kphutt.com" && google_cloud_run_domain_mapping.explainables.spec[0].route_name == google_cloud_run_v2_service.explorables.name
+    error_message = "explainables.kphutt.com maps to the explorables service (the cloud ids keep their name)."
+  }
+  assert {
+    condition     = google_cloud_run_domain_mapping.explainables.metadata[0].namespace == "test-site-project" && google_cloud_run_domain_mapping.explainables.location == "us-west1"
+    error_message = "The mapping is in the site's project and region."
+  }
+  assert {
+    condition = (
+      cloudflare_dns_record.services["explainables"].name == "explainables.kphutt.com"
+      && toset(["${cloudflare_dns_record.services["explainables"].type} ${cloudflare_dns_record.services["explainables"].content}"]) == local.explainables_mapping_expected
+    )
+    error_message = "The DNS record must be exactly what the mapping asks for (local.explainables_mapping_records)."
+  }
+  assert {
+    condition     = cloudflare_dns_record.services["explainables"].proxied == false
+    error_message = "DNS only: a proxy breaks Google's certificate renewal (AGENTS.md)."
+  }
+}
+
+run "an_explainables_mapping_asking_for_addresses_is_refused" {
+  command = plan
+
+  override_resource {
+    target = google_cloud_run_domain_mapping.explainables
+    values = {
+      status = [{
+        conditions          = []
+        observed_generation = 1
+        mapped_route_name   = "explorables"
+        resource_records = [
+          { name = "explainables", type = "A", rrdata = "216.239.32.21" },
+        ]
+      }]
+    }
+  }
+
+  expect_failures = [google_cloud_run_domain_mapping.explainables]
 }
 
 run "an_explorables_mapping_asking_for_addresses_is_refused" {
