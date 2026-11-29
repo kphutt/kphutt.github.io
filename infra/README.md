@@ -344,12 +344,13 @@ scale to zero, the same instance cap, the same explicit TCP startup probe and th
 empty runtime account. The cost cutoff turns it off with the site, and the uptime alerts
 watch its `robots.txt`.
 
-`explainables.kphutt.com` is the same service under its new name: a second domain mapping onto it,
-and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime check follows once the new name serves a valid certificate. The
-cloud ids keep the name `explorables`. The old name stays mapped.
-
 Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 `kphutt.com` is already verified. That record is in `dns.tf`'s service list, DNS only.
+
+`explainables.kphutt.com` is the same service under its new name: a second domain mapping
+onto it, and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime check follows
+once the new name serves a valid certificate. The cloud ids keep the name `explorables`. The
+old name stays mapped.
 
 Like `cloud-run.tf`, `explorables.tf` does not ignore `template[0].revision`, and the
 explorables deploy never names a revision (no `--tag` or `--revision-suffix` when it creates
