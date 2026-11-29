@@ -174,7 +174,8 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
 
 ## Explorables
 Standalone interactive pages: JavaScript, SVG, toggles and static files, nothing that runs on
-a server. They are served from `https://explainables.kphutt.com/<slug>/`. The old host, `explorables.kphutt.com`, answers with a 301 to the same path here.
+a server. They are served from `https://explainables.kphutt.com/<slug>/`. The old host,
+`explorables.kphutt.com`, answers with a 301 to the same path here.
 
 **Why a separate origin.** `kphutt.com`'s policy is `script-src 'none'`, and
 `scripts/check_build.py` fails any script. Putting script under a path on `kphutt.com` would
