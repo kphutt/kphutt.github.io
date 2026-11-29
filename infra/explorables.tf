@@ -151,3 +151,44 @@ resource "google_cloud_run_domain_mapping" "explorables" {
     }
   }
 }
+
+# explainables.kphutt.com: the same service under its new name. The site is being renamed from
+# explorables to explainables; this second mapping puts the new name on the existing service
+# first, so nothing is lost while the old name keeps working. The cloud ids (service, registry,
+# deployer, WIF provider) keep the name explorables. The old name's mapping above stays, and
+# becomes a redirect to the new one in a later change.
+locals {
+  explainables_mapping_records = {
+    "cname" = { type = "CNAME", content = "ghs.googlehosted.com" }
+  }
+
+  explainables_mapping_expected = toset([for r in values(local.explainables_mapping_records) : "${r.type} ${lower(r.content)}"])
+}
+
+resource "google_cloud_run_domain_mapping" "explainables" {
+  location = var.region
+  name     = "explainables.${local.zone_name}"
+
+  metadata {
+    namespace = var.project_id
+  }
+
+  spec {
+    route_name = google_cloud_run_v2_service.explorables.name
+  }
+
+  depends_on = [google_site_verification_web_resource.apex]
+
+  lifecycle {
+    prevent_destroy = true
+
+    postcondition {
+      condition = try(
+        length(self.status[0].resource_records) == length(local.explainables_mapping_records)
+        && toset([for r in self.status[0].resource_records : "${r.type} ${lower(trimsuffix(r.rrdata, "."))}"]) == local.explainables_mapping_expected,
+        false
+      )
+      error_message = "The explainables.kphutt.com mapping asked for DNS records other than local.explainables_mapping_records (explorables.tf). Read them with `gcloud beta run domain-mappings describe --domain explainables.kphutt.com` and change that list, and dns.tf's, in review."
+    }
+  }
+}

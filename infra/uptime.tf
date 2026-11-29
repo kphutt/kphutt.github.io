@@ -52,7 +52,7 @@ locals {
   uptime_regions = ["USA_OREGON", "USA_VIRGINIA", "EUROPE"]
 
   uptime_check_filter = join(" OR ", [
-    for c in concat(values(google_monitoring_uptime_check_config.site), [google_monitoring_uptime_check_config.explorables]) :
+    for c in concat(values(google_monitoring_uptime_check_config.site), [google_monitoring_uptime_check_config.explorables, google_monitoring_uptime_check_config.explainables]) :
     "metric.label.check_id = \"${c.uptime_check_id}\""
   ])
 }
@@ -111,6 +111,35 @@ resource "google_monitoring_uptime_check_config" "explorables" {
     labels = {
       project_id = var.project_id
       host       = google_cloud_run_domain_mapping.explorables.name
+    }
+  }
+
+  selected_regions = local.uptime_regions
+}
+
+# The new name of the explorables service, watched the same way (see the explorables check).
+resource "google_monitoring_uptime_check_config" "explainables" {
+  display_name = "Site explainables.kphutt.com"
+  period       = "900s"
+  timeout      = "10s"
+
+  http_check {
+    path           = "/robots.txt"
+    port           = 443
+    use_ssl        = true
+    validate_ssl   = true
+    request_method = "GET"
+
+    accepted_response_status_codes {
+      status_value = 200
+    }
+  }
+
+  monitored_resource {
+    type = "uptime_url"
+    labels = {
+      project_id = var.project_id
+      host       = google_cloud_run_domain_mapping.explainables.name
     }
   }
 
