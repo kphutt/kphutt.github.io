@@ -29,11 +29,14 @@
 locals {
   explorables_repo_enabled = var.explorables_github_repository_id != ""
 
-  # The only workflow files in that repository that may deploy, as they exist on main.
-  explorables_deploy_workflows = [
-    "${var.explorables_github_repository}/.github/workflows/ci.yml@refs/heads/main",
-    "${var.explorables_github_repository}/.github/workflows/rollback.yml@refs/heads/main",
-  ]
+  # The only workflow files in that repository that may deploy, as they exist on main. Each
+  # is built from the token's own repository claim, which is the repository's current name,
+  # so a rename changes nothing here: the repository id below still pins which repository.
+  explorables_deploy_workflow_mapping = join(" : ", [
+    "assertion.workflow_ref == assertion.repository + \"/.github/workflows/ci.yml@refs/heads/main\" ? \"ci\"",
+    "assertion.workflow_ref == assertion.repository + \"/.github/workflows/rollback.yml@refs/heads/main\" ? \"rollback\"",
+    "\"other\"",
+  ])
 }
 
 resource "google_service_account" "explorables_deployer" {
@@ -108,7 +111,8 @@ resource "google_service_account_iam_member" "explorables_deployer_acts_as_runti
 }
 
 # Its own provider, in the same pool as the site's. Every term must hold, as for the site's
-# (identities.tf): that repository by numeric id, main, only its two deploy workflow files,
+# (identities.tf): that repository by numeric id, main, only its two deploy workflow files
+# (named without the repository's name, so it can be renamed),
 # only a job in the cloud-run environment, and only a push or a manual run (it has no
 # scheduled deploy).
 resource "google_iam_workload_identity_pool_provider" "github_explorables" {
@@ -119,17 +123,18 @@ resource "google_iam_workload_identity_pool_provider" "github_explorables" {
   display_name                       = "GitHub OIDC (explorables)"
 
   attribute_mapping = {
-    "google.subject"          = "assertion.sub"
-    "attribute.repository_id" = "assertion.repository_id"
-    "attribute.ref"           = "assertion.ref"
-    "attribute.workflow_ref"  = "assertion.workflow_ref"
-    "attribute.environment"   = "assertion.environment"
+    "google.subject"            = "assertion.sub"
+    "attribute.repository_id"   = "assertion.repository_id"
+    "attribute.ref"             = "assertion.ref"
+    "attribute.workflow_ref"    = "assertion.workflow_ref"
+    "attribute.environment"     = "assertion.environment"
+    "attribute.deploy_workflow" = local.explorables_deploy_workflow_mapping
   }
 
   attribute_condition = join(" && ", [
     "assertion.repository_id == \"${var.explorables_github_repository_id}\"",
     "assertion.ref == \"refs/heads/main\"",
-    "assertion.workflow_ref in ${jsonencode(local.explorables_deploy_workflows)}",
+    "attribute.deploy_workflow in [\"ci\", \"rollback\"]",
     "assertion.environment == \"cloud-run\"",
     "assertion.event_name in [\"push\", \"workflow_dispatch\"]",
   ])
