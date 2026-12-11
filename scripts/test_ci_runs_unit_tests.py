@@ -37,7 +37,12 @@ class CiRunsUnitTests(unittest.TestCase):
         workflow = (REPO / ".github" / "workflows" / "hugo.yml").read_text(encoding="utf8")
         block = step_block(site_job(workflow), "Run the gate unit tests")
         self.assertIn(f"run: {COMMAND}", block)
-        self.assertNotIn("continue-on-error", block)
+        job = site_job(workflow)
+        job_head = job.split("steps:", 1)[0]
+        for where, text in (("the step", block), ("the site job", job_head)):
+            # A condition can skip it, and continue-on-error makes a failure report success.
+            self.assertNotRegex(text, r"(?m)^\s*if:", f"{where} must not be conditional")
+            self.assertNotIn("continue-on-error", text, f"{where} must be able to fail the build")
 
 
 if __name__ == "__main__":
