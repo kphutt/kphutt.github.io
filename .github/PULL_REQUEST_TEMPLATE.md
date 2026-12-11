@@ -55,4 +55,4 @@ KP-12 is the ID of the backlog row this PR finishes, alone. Use none and a short
 finishes no row or you do not know the ID. Do not edit the backlog files in this PR; only a
 `chore(backlog):` PR does (see CONTRIBUTING.md).
 -->
-Closes: none, <reason>
+Closes: none, REASON

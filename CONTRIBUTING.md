@@ -27,7 +27,7 @@ Closes: none, <reason>
 
 `KP-12` is the ID of the backlog row your PR finishes, written alone. If your PR finishes no
 row, or you do not know its ID, write `none` and a short reason. The maintainer fills in the ID
-when merging. The squash commit's body comes from this paragraph.
+when merging. The squash commit's body must end with this paragraph.
 
 ## The backlog step
 After PRs merge, the maintainer opens one small PR titled `chore(backlog):` from `main`. It
