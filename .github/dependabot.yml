@@ -84,12 +84,22 @@ updates:
   # The OpenTofu providers pinned in infra/versions.tf and infra/.terraform.lock.hcl. A
   # provider bump changes what `tofu plan` proposes, so it gets the same review as any
   # infra change, and is applied by hand like one.
-  - package-ecosystem: terraform
+  #
+  # `opentofu`, not `terraform`: the lock file records providers from registry.opentofu.org,
+  # and only this ecosystem updates it. The terraform one edited versions.tf alone, so every
+  # PR it opened failed `tofu init` in the infra check (scripts/test_dependabot_infra.py).
+  - package-ecosystem: opentofu
     directory: /infra
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    # google and google-beta release in lockstep, so one PR moves both.
+    groups:
+      google:
+        patterns:
+          - "hashicorp/google"
+          - "hashicorp/google-beta"
     commit-message:
       prefix: "chore(infra)"
     labels:
