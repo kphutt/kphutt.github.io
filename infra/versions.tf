@@ -10,12 +10,12 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 8.9.0"
+      version = "~> 8.12.0"
     }
     # google_billing_budget is only in the beta provider.
     google-beta = {
       source  = "hashicorp/google-beta"
-      version = "~> 8.9.0"
+      version = "~> 8.12.0"
     }
     # Zips the cost cutoff function's source (cost-cutoff.tf). Local only; no account.
     archive = {
