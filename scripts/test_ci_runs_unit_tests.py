@@ -10,15 +10,34 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 COMMAND = 'python3 -m unittest discover -s scripts -p "test_*.py"'
+ARGV = '"-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"'
+
+
+def site_job(workflow):
+    """The text of the `site` job: from its header to the next job header."""
+    match = re.search(r"^  site:\n(.*?)(?=^  \w[\w-]*:\n|\Z)", workflow, re.M | re.S)
+    assert match, "no `site` job in the workflow"
+    return match.group(1)
+
+
+def step_block(job, name):
+    """The text of one step: from its `- name:` line to the next step."""
+    match = re.search(rf"^      - name: {re.escape(name)}\n(.*?)(?=^      - name:|\Z)", job, re.M | re.S)
+    assert match, f"no step named {name!r} in the site job"
+    return match.group(1)
 
 
 class CiRunsUnitTests(unittest.TestCase):
-    def test_workflow_runs_the_command_local_verify_documents(self):
+    def test_local_verify_runs_the_command_it_documents(self):
         verify = (REPO / "scripts" / "local_verify.py").read_text(encoding="utf8")
-        self.assertIn(COMMAND, verify)
+        self.assertIn(COMMAND, verify)  # the docstring
+        self.assertIn(ARGV, verify)     # the argv it actually runs
+
+    def test_site_job_runs_it_and_can_fail_the_build(self):
         workflow = (REPO / ".github" / "workflows" / "hugo.yml").read_text(encoding="utf8")
-        runs = re.findall(r"^\s*run: (.+)$", workflow, re.M)
-        self.assertIn(COMMAND, runs)
+        block = step_block(site_job(workflow), "Run the gate unit tests")
+        self.assertIn(f"run: {COMMAND}", block)
+        self.assertNotIn("continue-on-error", block)
 
 
 if __name__ == "__main__":
