@@ -196,6 +196,39 @@ can push only to the explorables image repository and deploy only the explorable
 this repository's deployer has no rights on it. Change any of it here, through review and
 `scripts/apply_infra.py` (`infra/README.md`).
 
+## Pull requests and the backlog
+
+### The `Closes:` paragraph
+Every pull request ends its body with one paragraph, the last one, in one of two forms:
+
+```
+Closes: KP-12
+Closes: none, <reason>
+```
+
+`KP-12` is the ID of the row in `kphutt.github.io-backlog.md` that the PR finishes: the ID
+alone, nothing around it. Use `none` with a short reason when the PR finishes no row (for
+example `Closes: none, a typo fix`). The squash commit's body is built from this paragraph, and
+the backlog step reads it to know which row to archive. An outside contributor who does not
+know a row's ID writes `none`; the maintainer adds the ID when merging.
+
+### The backlog step
+Three files, `kphutt.github.io-backlog.md`, `kphutt.github.io-archive.md` and
+`kphutt.github.io-notes.md`, track planned work. One writer edits them: a pull request titled
+`chore(backlog):`, opened from `main` after merges, as its own small PR, one at a time. Feature
+and contributor PRs never edit these three files.
+
+To run the step:
+1. Update `main` and list the PRs merged since the last step.
+2. For each, read its `Closes:` paragraph. Move each named row to the archive with the PR and
+   the commit. Add the release version once a release contains it. Credit an outside
+   contributor by @handle.
+3. Re-order and add rows as needed, and raise the `Next ID` line in the same commit as any new ID.
+4. Run `python scripts/check_backlog.py kphutt.github.io KP`. It must exit 0.
+5. Open the PR. Its own body ends `Closes: none, <reason>`.
+
+The rules for the rows themselves are at the bottom of the backlog file.
+
 ## Git attribution
 
 No AI attribution on commits, pull requests, or GitHub comments and reviews: no `Co-authored-by:`

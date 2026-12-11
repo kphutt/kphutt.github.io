@@ -1,5 +1,5 @@
 <!--
-The three sections below are required. Fill them in and delete these comments as you go --
+The sections below, ending with the `Closes:` paragraph, are required. Fill them in and delete these comments as you go --
 a template comment left in a posted PR is a defect, not a placeholder.
 
 Title: Conventional Commits, `type(scope): summary`, present-tense imperative.
@@ -44,3 +44,15 @@ Blast radius, how to roll it back, what is deliberately deferred to a follow-up.
 
 - [ ] Looked at the change in a browser, in both light and dark
 - [ ] No personal detail, internal status or private project name in public content
+
+<!--
+Last paragraph of the body, nothing after it. Use one form, and delete this comment:
+
+Closes: KP-12
+Closes: none, <reason>
+
+KP-12 is the ID of the backlog row this PR finishes, alone. Use none and a short reason if it
+finishes no row or you do not know the ID. Do not edit the backlog files in this PR; only a
+`chore(backlog):` PR does (see CONTRIBUTING.md).
+-->
+Closes: none, <reason>
