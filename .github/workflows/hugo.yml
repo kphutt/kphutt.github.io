@@ -92,6 +92,12 @@ jobs:
       - name: Check the built site
         run: python3 scripts/check_build.py public | tee "${{ runner.temp }}/check.txt"
 
+      # The gate's own tests (the header floor, the feature-off list, the infra checks).
+      # scripts/local_verify.py runs the same command before a push; CI has to as well, or a
+      # push that skipped the local hook reaches main with these tests never having run.
+      - name: Run the gate unit tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
+
       # The check output carries the diagnosis: which page, which inline code or which
       # weakened directive. In a job log nobody reads it. The job summary renders on the
       # run page and needs no permissions at all, which matters because Dependabot-
