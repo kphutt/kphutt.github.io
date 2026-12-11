@@ -38,7 +38,7 @@ class CiRunsUnitTests(unittest.TestCase):
         block = step_block(site_job(workflow), "Run the gate unit tests")
         self.assertIn(f"run: {COMMAND}", block)
         job = site_job(workflow)
-        job_head = job.split("steps:", 1)[0]
+        job_head = "\n".join(re.findall(r"(?m)^    \S.*$", job))  # job-level keys, wherever they sit
         for where, text in (("the step", block), ("the site job", job_head)):
             # A condition can skip it, and continue-on-error makes a failure report success.
             self.assertNotRegex(text, r"(?m)^\s*if:", f"{where} must not be conditional")
