@@ -12,6 +12,10 @@ and the unit tests:
 
     python3 -m unittest discover -s scripts -p "test_*.py"
 
+and the backlog check:
+
+    python3 scripts/check_backlog.py kphutt.github.io KP
+
 What it does add is CI's *preconditions*, which a working tree does not have for free.
 Both of these were real failures, not theory:
 
@@ -114,6 +118,7 @@ def main() -> int:
     run([sys.executable, "scripts/check_build.py", "public"], "build check failed")
 
     run([sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "gate unit tests failed")
+    run([sys.executable, "scripts/check_backlog.py", "kphutt.github.io", "KP"], "backlog check failed")
 
     print("\nlocal gate passed -- matches the CI site job")
     return 0

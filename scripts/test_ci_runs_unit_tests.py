@@ -10,6 +10,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 COMMAND = 'python3 -m unittest discover -s scripts -p "test_*.py"'
+BACKLOG_COMMAND = "python3 scripts/check_backlog.py kphutt.github.io KP"
+BACKLOG_ARGV = '"scripts/check_backlog.py", "kphutt.github.io", "KP"'
 ARGV = '"-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"'
 
 
@@ -41,6 +43,21 @@ class CiRunsUnitTests(unittest.TestCase):
         job_head = "\n".join(re.findall(r"(?m)^    \S.*$", job))  # job-level keys, wherever they sit
         for where, text in (("the step", block), ("the site job", job_head)):
             # A condition can skip it, and continue-on-error makes a failure report success.
+            self.assertNotRegex(text, r"(?m)^\s*if:", f"{where} must not be conditional")
+            self.assertNotIn("continue-on-error", text, f"{where} must be able to fail the build")
+
+    def test_local_verify_runs_the_backlog_check_it_documents(self):
+        verify = (REPO / "scripts" / "local_verify.py").read_text(encoding="utf8")
+        self.assertIn(BACKLOG_COMMAND, verify)  # the docstring
+        self.assertIn(BACKLOG_ARGV, verify)     # the argv it actually runs
+
+    def test_site_job_runs_the_backlog_check_and_can_fail_the_build(self):
+        workflow = (REPO / ".github" / "workflows" / "hugo.yml").read_text(encoding="utf8")
+        job = site_job(workflow)
+        block = step_block(job, "Check the backlog files")
+        self.assertIn(f"run: {BACKLOG_COMMAND}", block)
+        job_head = "\n".join(re.findall(r"(?m)^    \S.*$", job))
+        for where, text in (("the step", block), ("the site job", job_head)):
             self.assertNotRegex(text, r"(?m)^\s*if:", f"{where} must not be conditional")
             self.assertNotIn("continue-on-error", text, f"{where} must be able to fail the build")
 
