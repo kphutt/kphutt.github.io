@@ -10,7 +10,7 @@ What git can't show: facts, and dated decisions, that are not a how-to (those go
 
 Newest first.
 
-- 2026-12-11. Decision: kphutt.com rollback is tested. Data: https://github.com/kphutt/kphutt.github.io/pull/90#issuecomment-7613894293. Cost accepted: about one minute on the previous revision. Revisit: when rollback.yml or the service changes.
+- 2026-12-10. Decision: kphutt.com rollback is tested. Data: https://github.com/kphutt/kphutt.github.io/pull/90#issuecomment-7613894293. Cost accepted: about one minute on the previous revision. Revisit: when rollback.yml or the service changes.
 - 2026-12-11. Decision: explainables rollback is tested and the deploy-identity change is live. Data: https://github.com/kphutt/kphutt.github.io/pull/89#issuecomment-7614053606. Cost accepted: none. Revisit: when rollback.yml or the identity condition changes.
 - 2026-12-11. Decision: GitHub Pages stays on. Data: `gh api -X DELETE repos/kphutt/kphutt.github.io/pages` returned HTTP 422 "Deactivating GitHub pages for this repository is not allowed" (a `<user>.github.io` repo is a user site); kphutt.github.io serves 404 and nothing depends on it. Cost accepted: none. Revisit: only if the repo is renamed (not planned).
 - 2026-12-11. Decision: /infra Dependabot uses the opentofu ecosystem. Data: [#91](https://github.com/kphutt/kphutt.github.io/pull/91) and its PR body. Cost accepted: none. Revisit: if the first opentofu PR fails the infra check.
