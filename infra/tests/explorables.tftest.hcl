@@ -478,11 +478,22 @@ run "the_explorables_repository_deploys_only_the_explorables_service" {
   }
   assert {
     condition = (
-      length(regexall("workflows/", google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition)) == 2
-      && strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition, "kphutt/explorables/.github/workflows/ci.yml@refs/heads/main")
-      && strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition, "kphutt/explorables/.github/workflows/rollback.yml@refs/heads/main")
+      strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition, "attribute.deploy_workflow in [\"ci\", \"rollback\"]")
+      && google_iam_workload_identity_pool_provider.github_explorables[0].attribute_mapping["attribute.deploy_workflow"] == join(" : ", [
+        "assertion.workflow_ref == assertion.repository + \"/.github/workflows/ci.yml@refs/heads/main\" ? \"ci\"",
+        "assertion.workflow_ref == assertion.repository + \"/.github/workflows/rollback.yml@refs/heads/main\" ? \"rollback\"",
+        "\"other\"",
+      ])
     )
-    error_message = "Only its ci.yml and rollback.yml may federate."
+    error_message = "Only its ci.yml and rollback.yml on main may federate: the mapping names them \"ci\" and \"rollback\", everything else \"other\", and the condition admits only those two."
+  }
+  assert {
+    condition = (
+      !strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition, "explorables")
+      && !strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_condition, "workflow_ref")
+      && !strcontains(google_iam_workload_identity_pool_provider.github_explorables[0].attribute_mapping["attribute.deploy_workflow"], "explorables")
+    )
+    error_message = "The condition and the mapping name no repository, so renaming the repository keeps deploys working; its numeric id still pins it."
   }
   assert {
     condition = (
