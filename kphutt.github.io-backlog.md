@@ -9,7 +9,7 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-2
+Next ID: KP-4
 
 ## In progress
 
@@ -28,6 +28,8 @@ Next ID: KP-2
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
 | KP-1 | Verify the opentofu Dependabot entry | agent | Since [#91](https://github.com/kphutt/kphutt.github.io/pull/91), the weekly `opentofu` entry in `.github/dependabot.yml` should open replacement PRs: one grouped google and google-beta PR, one cloudflare PR and one archive PR. The archive bump may plan a replace of `google_storage_bucket_object.cost_cutoff_source` (`infra/cost-cutoff.tf:198`, whose object name comes from `output_md5`), which is harmless. | Check the first weekly run's PRs; apply each through `scripts/apply_infra.py`, and rerun with `--allow-replace` for that one resource only if the plan wants to replace it | Each opened PR changes `infra/.terraform.lock.hcl` with hashes for every platform, passes the `infra` check, and is planned and applied through `python scripts/apply_infra.py` with a clean re-plan |
+| KP-2 | Run the backlog check in the gate | agent | Copy the kit's `check_backlog.py` into `scripts/` and run it in the pre-commit config and in the CI job in `.github/workflows/hugo.yml`, with the same command in both. A broken backlog table should then fail before merge. | Add the script, its CI step and its local hook in one commit, once the backlog PR (#95) has merged | `python scripts/check_backlog.py kphutt.github.io KP` exits 0 locally and in CI, and a test shows the CI command and the local hook match |
+| KP-3 | Write down the Closes format and the backlog step | agent | Put the `Closes:` line format and the one-writer rule into `AGENTS.md`, `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md`, and write the backlog step into `AGENTS.md`. Any agent can then run the sync cold. | Edit the three files after the backlog PR (#95) has merged; create `CONTRIBUTING.md` if the repo has none | Each of the three files shows the `Closes: KP-12` and `Closes: none, <reason>` forms, and `AGENTS.md` lists the backlog step |
 
 ## Needs definition
 
