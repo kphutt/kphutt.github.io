@@ -98,6 +98,11 @@ jobs:
       - name: Run the gate unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py"
 
+      # A broken backlog table fails here, before merge. scripts/local_verify.py runs the
+      # same command before a push.
+      - name: Check the backlog files
+        run: python3 scripts/check_backlog.py kphutt.github.io KP
+
       # The check output carries the diagnosis: which page, which inline code or which
       # weakened directive. In a job log nobody reads it. The job summary renders on the
       # run page and needs no permissions at all, which matters because Dependabot-
