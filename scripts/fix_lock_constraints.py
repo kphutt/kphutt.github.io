@@ -20,8 +20,9 @@ from pathlib import Path
 import check_infra
 
 
-def fix_lock_constraints(infra: Path = check_infra.INFRA) -> bool:
+def fix_lock_constraints(infra: Path | None = None) -> bool:
     """Fix every stale line, or write nothing and return False if any finding is unfixable."""
+    infra = infra or check_infra.INFRA
     findings = check_infra.lock_findings(infra)
     unfixable = [f for f in findings if f.fix is None]
     for f in unfixable:

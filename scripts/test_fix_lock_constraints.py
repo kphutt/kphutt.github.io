@@ -2,10 +2,12 @@
 
 import contextlib
 import io
+import runpy
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_infra as c  # noqa: E402
@@ -64,6 +66,17 @@ class FixLockConstraints(unittest.TestCase):
         self.assertTrue(passes)
         self.assertEqual(out.count("fixed:"), 2)
 
+    def test_edits_of_different_lengths_do_not_move_each_other(self):
+        lock = (LOCK.replace('constraints = "~> 5.29.0"', 'constraints = "~> 5.0"')
+                .replace('constraints = "~> 2.8.1"', 'constraints = "~> 2.8.100000"')
+                .replace(GOOD_LINE, 'constraints = "x"'))
+        self.assertEqual(lock.count('constraints = "x"'), 2)  # google and google-beta, same text
+        ok, out, after, passes = run_fix(lock)
+        self.assertTrue(ok)
+        self.assertEqual(after, LOCK.encode("utf-8"))
+        self.assertTrue(passes)
+        self.assertEqual(out.count("fixed:"), 4)
+
     def test_a_correct_lock_is_left_untouched_and_prints_nothing(self):
         ok, out, after, passes = run_fix(LOCK)
         self.assertTrue(ok)
@@ -107,7 +120,7 @@ class FixLockConstraints(unittest.TestCase):
 
     def assert_nothing_written(self, lock_text: str, want_in_output: str):
         ok, out, after, passes = run_fix(lock_text)
-        self.assertFalse(ok)
+        self.assertIs(ok, False)
         self.assertEqual(after, lock_text.encode("utf-8"))
         self.assertFalse(passes)
         self.assertIn(want_in_output, out)
@@ -130,7 +143,7 @@ class FixLockConstraints(unittest.TestCase):
 
     def test_a_versions_file_with_no_providers_writes_nothing(self):
         ok, out, after, _ = run_fix(STALE, "terraform {\n}\n")
-        self.assertFalse(ok)
+        self.assertIs(ok, False)
         self.assertEqual(after, STALE.encode("utf-8"))
         self.assertTrue(out.startswith("lock check: found no provider"), out)
 
@@ -139,6 +152,26 @@ class FixLockConstraints(unittest.TestCase):
         for line in LOCK.splitlines():
             if line.strip().startswith(("version", '"h1:', '"zh:')):
                 self.assertIn(line.encode("utf-8"), after)
+
+    def run_as_script(self, lock_text: str) -> tuple[object, str]:
+        """Run the file as `python scripts/fix_lock_constraints.py` would, on a scratch infra folder."""
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".terraform.lock.hcl").write_text(lock_text, encoding="utf-8")
+            (Path(d) / "versions.tf").write_text(VERSIONS, encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.object(c, "INFRA", Path(d)), contextlib.redirect_stdout(out), \
+                    self.assertRaises(SystemExit) as raised:
+                runpy.run_path(str(Path(f.__file__)), run_name="__main__")
+            return raised.exception.code, out.getvalue()
+
+    def test_the_script_exits_0_after_a_fix_and_when_nothing_is_stale(self):
+        self.assertEqual(self.run_as_script(STALE)[0], 0)
+        self.assertEqual(self.run_as_script(LOCK)[0], 0)
+
+    def test_the_script_exits_1_when_only_tofu_init_can_fix_it(self):
+        code, out = self.run_as_script(STALE.replace(STALE_LINE, ""))
+        self.assertEqual(code, 1)
+        self.assertIn("tofu init", out)
 
 
 if __name__ == "__main__":
