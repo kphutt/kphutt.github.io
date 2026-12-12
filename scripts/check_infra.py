@@ -683,9 +683,9 @@ FIX_COMMAND = "python scripts/fix_lock_constraints.py"
 class LockFinding(NamedTuple):
     """One thing wrong with the lock. `fix` is (start, end, text) in the lock file's text when
     replacing that span repairs it, and None when only `tofu init` can."""
-    source: str
     message: str
-    fix: tuple[int, int, str] | None
+    fix: tuple[int, int, str] | None = None
+    source: str = ""
 
 
 def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
@@ -704,7 +704,7 @@ def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
                 address = source.group(1).lower().removeprefix("registry.opentofu.org/")
                 wanted[address] = version.group(1)
     if not wanted:
-        return [LockFinding("", "found no provider with a source and version in infra/versions.tf", None)]
+        return [LockFinding("found no provider with a source and version in infra/versions.tf")]
     # newline="" keeps every line ending as it is, so a fix's offsets match the bytes on disk.
     with open(infra / ".terraform.lock.hcl", encoding="utf-8", newline="") as f:
         lock = f.read()
@@ -713,23 +713,23 @@ def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
     for source, version in wanted.items():
         block = blocks.get(source)
         if block is None:
-            findings.append(LockFinding(source, f"{source}: no block in .terraform.lock.hcl; run `tofu init` in "
-                                        f"infra/ and commit the lock file", None))
+            findings.append(LockFinding(f"{source}: no block in .terraform.lock.hcl; run `tofu init` in "
+                                        f"infra/ and commit the lock file"))
             continue
         found = list(re.finditer(r'^\s*constraints\s*=\s*"([^"]*)"', block.group(2), re.M))
         if len(found) != 1:
-            findings.append(LockFinding(source, f"{source}: .terraform.lock.hcl has {len(found)} constraints "
+            findings.append(LockFinding(f"{source}: .terraform.lock.hcl has {len(found)} constraints "
                                         f"lines, want 1; run `tofu init` in infra/ and commit the lock "
-                                        f"file", None))
+                                        f"file"))
             continue
         [line] = found
         got = line.group(1)
         if got != version:
             at = block.start(2) + line.start(1)
             findings.append(LockFinding(
-                source, f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but versions.tf says "
+                f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but versions.tf says "
                 f"\"{version}\"; run `{FIX_COMMAND}` to set the lock's constraints line to "
-                f"\"{version}\"", (at, at + len(got), version)))
+                f"\"{version}\"", (at, at + len(got), version), source))
     return findings
 
 
