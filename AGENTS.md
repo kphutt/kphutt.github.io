@@ -57,6 +57,22 @@ the pinned Hugo, and an empty output directory. `public/` is gitignored and Hugo
 files whose content is gone, so a working tree accumulates stale pages that fail the check
 locally and exist nowhere in CI.
 
+## Proving a change
+For Python lines a change touched, commit, then run this from inside this repo, where `<skills>` is a
+checkout of the public `kphutt/skills` repo at commit `1540acfa97578db986e040d17b39fff9eb53daf6`
+(it needs `uv`):
+
+```bash
+python <skills>/scripts/mutation/mutate.py scripts/NAME.py --base origin/main --timeout 600
+```
+
+It mutates only the changed lines of that one file and runs the tests in its folder. A survivor
+that changes only message text can be set aside with a line saying so; any other survivor needs a test.
+It leaves a `.mutation/` folder, which is not committed.
+
+No mutation tool covers YAML or other config files. Prove a change to one with a test that reads the
+file, then alter each changed line by hand and show the test fails.
+
 ## Adding Content
 - New post: create `content/posts/your-post.md` with front matter (title, date, description)
 - Edit homepage: edit `content/_index.md`
