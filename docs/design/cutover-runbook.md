@@ -301,9 +301,11 @@ revisit"). That pull request:
 - rewrote the "Deployment, DNS and TLS" and "Security headers" sections of `AGENTS.md`.
 - rewrote the other docs that still described Pages as live, or the switch as still to come.
 
-Two steps outside the repo follow its merge. Turn Pages off in the repository settings
-(Settings, Pages: remove the custom domain, then unpublish the site). Then delete the
-`github-pages` environment (Settings, Environments).
+Two steps outside the repo followed its merge: the custom domain was removed in the
+repository settings (Settings, Pages), and the `github-pages` environment was deleted
+(Settings, Environments). Pages itself stays on. GitHub refuses to turn it off for a
+`<user>.github.io` repository (the API answers HTTP 422), so `kphutt.github.io` serves a 404
+and nothing depends on it.
 
 Branch protection needs no change. Its required status check is `build`, the summary job
 that passes only when the site build, the container smoke test and the infra checks all

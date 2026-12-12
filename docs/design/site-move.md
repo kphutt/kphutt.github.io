@@ -1,7 +1,9 @@
 # Moving the site from GitHub Pages to Cloud Run
 
-Status: the move is done, and the site is served from Cloud Run. GitHub Pages is still on in
-the repository settings until its owner turns it off. The text below is the plan, with notes added where its steps are done.
+Status: the move is done, and the site is served from Cloud Run. GitHub Pages stays on,
+serving a 404, because GitHub will not turn it off for a `<user>.github.io` repository (the
+[runbook](cutover-runbook.md), "Retiring Pages"). The text below is the plan, with notes added
+where its steps are done.
 
 ## Why
 
@@ -117,8 +119,8 @@ person does is run it with an owner's credentials, and the few things no code ca
   file, made in review, then a plan and an apply.
 - Turn off Cloudflare Web Analytics automatic injection for the zone, if it is on.
 - After the cutover: remove the Pages deploy job from `hugo.yml`, which still deploys Cloud
-  Run. Then turn Pages off in the repository settings and delete the `github-pages`
-  environment (the runbook, "Retiring Pages").
+  Run. Then remove the custom domain in the repository settings and delete the `github-pages`
+  environment. Both are done (the runbook, "Retiring Pages").
 
 ## Analytics
 
