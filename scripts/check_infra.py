@@ -703,8 +703,10 @@ def check_lock_constraints(infra: Path = INFRA) -> bool:
         if len(found) != 1:
             problems.append(f"{source}: .terraform.lock.hcl has {len(found)} constraints lines, want 1; "
                             f"run `tofu init` in infra/ and commit the lock file")
-        elif found[0] != version:
-            problems.append(f"{source}: .terraform.lock.hcl says constraints = \"{found[0]}\" but "
+            continue
+        [got] = found
+        if got != version:
+            problems.append(f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but "
                             f"versions.tf says \"{version}\"; set the lock's constraints line to "
                             f"\"{version}\"")
     for p in problems:
