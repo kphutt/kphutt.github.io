@@ -6,6 +6,9 @@ resources/
 # Base-branch checkout made by the PR comparison step in ci
 .base/
 
+# Virtualenv made by the mutation command (AGENTS.md, "Proving a change")
+.mutation/
+
 # OS files
 .DS_Store
 Thumbs.db
