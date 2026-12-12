@@ -63,7 +63,7 @@ provider "registry.opentofu.org/hashicorp/archive" {
 
 provider "registry.opentofu.org/hashicorp/google" {
   version     = "8.12.0"
-  constraints = "~> 8.9.0"
+  constraints = "~> 8.12.0"
   hashes = [
     "h1:/uOUGLXWxUIu7H8yyzNXbzA8JhNWKNTrO9UkGrMNYqg=",
     "h1:04GEECjKgtNHUTrC/X7hfJtHVMsDFEekOuLJ6RFw/nw=",
@@ -100,7 +100,7 @@ provider "registry.opentofu.org/hashicorp/google" {
 
 provider "registry.opentofu.org/hashicorp/google-beta" {
   version     = "8.12.0"
-  constraints = "~> 8.9.0"
+  constraints = "~> 8.12.0"
   hashes = [
     "h1:1UA3Mr/aY1w0ztQY3utZDy2bVp7DU4o+ZHQ58uwLLZo=",
     "h1:2drk21d7+AHVNLxhiiyFLvxciMG3L7Rkevg6/Et4BbY=",
