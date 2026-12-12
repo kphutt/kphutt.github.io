@@ -1,6 +1,7 @@
 """A small versions.tf and lock file with made-up versions, for the lock check's and the fixer's tests.
 
-The tests must not read infra/, or a provider bump would break them. Not a test module.
+Those tests use this instead of infra/, so a provider bump does not break them. One test in
+test_check_infra.py checks the committed infra/ files. Not a test module.
 """
 
 GOOGLE = "~> 7.3.0"

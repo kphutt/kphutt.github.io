@@ -40,11 +40,6 @@ class FixLockConstraints(unittest.TestCase):
         self.assertNotEqual(STALE, LOCK)
         self.assertEqual(run_fix(LOCK)[3], True)
 
-    def test_the_committed_infra_files_pass_the_check(self):
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            self.assertIs(c.check_lock_constraints(), True)
-        self.assertEqual(out.getvalue(), "")
-
     def test_only_the_stale_line_changes_and_the_check_then_passes(self):
         ok, out, after, passes = run_fix(STALE)
         self.assertTrue(ok)
