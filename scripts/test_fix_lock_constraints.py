@@ -1,4 +1,4 @@
-"""Tests for fix_lock_constraints.py (no tofu needed)."""
+"""Tests for fix_lock_constraints.py (no tofu needed). They use a made-up fixture, never infra/."""
 
 import contextlib
 import io
@@ -12,17 +12,15 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_infra as c  # noqa: E402
 import fix_lock_constraints as f  # noqa: E402
+from lock_fixture import ARCHIVE, CLOUDFLARE, GOOGLE, LOCK, VERSIONS  # noqa: E402
 
-# A Windows checkout may hold these with CRLF; the tests start from LF and add CRLF themselves.
-VERSIONS = (c.INFRA / "versions.tf").read_bytes().decode("utf-8").replace("\r\n", "\n")
-LOCK = (c.INFRA / ".terraform.lock.hcl").read_bytes().decode("utf-8").replace("\r\n", "\n")
-STALE_LINE = 'constraints = "~> 8.9.0"'
-GOOD_LINE = 'constraints = "~> 8.12.0"'
-STALE = LOCK.replace(GOOD_LINE, STALE_LINE, 1)
+STALE_LINE = 'constraints = "~> 7.1.0"'
+GOOD_LINE = f'constraints = "{GOOGLE}"'
+STALE = LOCK.replace(GOOD_LINE, STALE_LINE, 1)  # google only; google-beta is left correct
 
 
-def run_fix(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str, bytes, bytes]:
-    """Run the fixer on a scratch infra folder. Returns ok, output, lock bytes, and the check's output."""
+def run_fix(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str, bytes, bool]:
+    """Run the fixer on a scratch infra folder. Returns ok, output, the lock's bytes after, and whether the check then passes."""
     with tempfile.TemporaryDirectory() as d:
         lock_path = Path(d) / ".terraform.lock.hcl"
         lock_path.write_bytes(lock_text.encode("utf-8"))
@@ -38,16 +36,21 @@ def run_fix(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str, b
 
 
 class FixLockConstraints(unittest.TestCase):
-    def test_fixture_is_stale_and_committed_files_are_not(self):
+    def test_fixture_is_stale_and_the_correct_one_is_not(self):
         self.assertNotEqual(STALE, LOCK)
         self.assertEqual(run_fix(LOCK)[3], True)
+
+    def test_the_committed_infra_files_pass_the_check(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertIs(c.check_lock_constraints(), True)
+        self.assertEqual(out.getvalue(), "")
 
     def test_only_the_stale_line_changes_and_the_check_then_passes(self):
         ok, out, after, passes = run_fix(STALE)
         self.assertTrue(ok)
         self.assertEqual(after, LOCK.encode("utf-8"))  # byte for byte the correct lock
         self.assertTrue(passes)
-        self.assertEqual(out, 'fixed: hashicorp/google: constraints = "~> 8.9.0" is now "~> 8.12.0"\n')
+        self.assertEqual(out, f'fixed: hashicorp/google: constraints = "~> 7.1.0" is now "{GOOGLE}"\n')
 
     def test_the_check_fails_before_and_names_the_command(self):
         with tempfile.TemporaryDirectory() as d:
@@ -59,7 +62,7 @@ class FixLockConstraints(unittest.TestCase):
         self.assertIn("run `python scripts/fix_lock_constraints.py`", out.getvalue())
 
     def test_several_stale_lines_are_all_fixed(self):
-        lock = STALE.replace('constraints = "~> 2.8.1"', 'constraints = "~> 2.0.0"', 1)
+        lock = STALE.replace(f'constraints = "{ARCHIVE}"', 'constraints = "~> 2.0.0"', 1)
         ok, out, after, passes = run_fix(lock)
         self.assertTrue(ok)
         self.assertEqual(after, LOCK.encode("utf-8"))
@@ -67,8 +70,8 @@ class FixLockConstraints(unittest.TestCase):
         self.assertEqual(out.count("fixed:"), 2)
 
     def test_edits_of_different_lengths_do_not_move_each_other(self):
-        lock = (LOCK.replace('constraints = "~> 5.29.0"', 'constraints = "~> 5.0"')
-                .replace('constraints = "~> 2.8.1"', 'constraints = "~> 2.8.100000"')
+        lock = (LOCK.replace(f'constraints = "{CLOUDFLARE}"', 'constraints = "~> 5.0"')
+                .replace(f'constraints = "{ARCHIVE}"', 'constraints = "~> 2.2.100000"')
                 .replace(GOOD_LINE, 'constraints = "x"'))
         self.assertEqual(lock.count('constraints = "x"'), 2)  # google and google-beta, same text
         ok, out, after, passes = run_fix(lock)
@@ -133,7 +136,7 @@ class FixLockConstraints(unittest.TestCase):
         self.assert_nothing_written(STALE[:start] + STALE[end:], "hashicorp/archive: no block")
 
     def test_a_provider_with_no_constraints_line_writes_nothing(self):
-        archive = 'constraints = "~> 2.8.1"'
+        archive = f'constraints = "{ARCHIVE}"'
         self.assert_nothing_written(STALE.replace(archive, "", 1), "hashicorp/archive: .terraform.lock.hcl has 0")
 
     def test_a_provider_with_two_constraints_lines_writes_nothing(self):
