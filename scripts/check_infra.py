@@ -685,7 +685,7 @@ class LockFinding(NamedTuple):
     replacing that span repairs it, and None when only `tofu init` can."""
     message: str
     fix: tuple[int, int, str] | None = None
-    source: str = ""
+    source: str | None = None
 
 
 def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
