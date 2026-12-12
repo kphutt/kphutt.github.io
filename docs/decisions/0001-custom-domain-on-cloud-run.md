@@ -117,9 +117,11 @@ secret crosses the connection, and every modern browser negotiates TLS 1.2 or 1.
 that cap the grade for TLS 1.0 and 1.1 will report it.
 
 **To revisit.** Revisit by 2027-02-10 (three months). This review was once due before GitHub
-Pages was switched off, so Pages could stay a fallback while the TLS question was open. On
-2026-11-10 I decided Pages is not a fallback, so it can be switched off now. The TLS question
-stays open, and switching Pages off does not wait on it.
+Pages was retired, so Pages could stay a fallback while the TLS question was open. On
+2026-11-10 I decided Pages is not a fallback, so the review does not wait on it. The custom
+domain was removed and the `github-pages` environment deleted. Pages itself stays on: GitHub
+refuses to turn it off for a `<user>.github.io` repository (HTTP 422), so `kphutt.github.io`
+serves a 404 and nothing depends on it. The TLS question stays open.
 
 **Why not the others, for now**
 
