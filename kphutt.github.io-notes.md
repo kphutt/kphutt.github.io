@@ -10,6 +10,7 @@ What git can't show: facts, and dated decisions, that are not a how-to (those go
 
 Newest first.
 
+- 2026-12-12. Decision: KP-7 and KP-8 go above KP-4. Data: KP-5 and KP-8 both change Python under `scripts/`, so KP-7 settles how their tests are proved; the stale constraint KP-8 catches came in all four provider bumps so far ([#92](https://github.com/kphutt/kphutt.github.io/pull/92), [#93](https://github.com/kphutt/kphutt.github.io/pull/93), [#94](https://github.com/kphutt/kphutt.github.io/pull/94), [#99](https://github.com/kphutt/kphutt.github.io/pull/99)). Cost accepted: the docs fix in KP-4 waits two rows. Revisit: when KP-7 and KP-8 are closed.
 - 2026-12-10. Decision: kphutt.com rollback is tested. Data: https://github.com/kphutt/kphutt.github.io/pull/90#issuecomment-7613894293. Cost accepted: about one minute on the previous revision. Revisit: when rollback.yml or the service changes.
 - 2026-12-11. Decision: explainables rollback is tested and the deploy-identity change is live. Data: https://github.com/kphutt/kphutt.github.io/pull/89#issuecomment-7614053606. Cost accepted: none. Revisit: when rollback.yml or the identity condition changes.
 - 2026-12-11. Decision: GitHub Pages stays on. Data: `gh api -X DELETE repos/kphutt/kphutt.github.io/pages` returned HTTP 422 "Deactivating GitHub pages for this repository is not allowed" (a `<user>.github.io` repo is a user site); kphutt.github.io serves 404 and nothing depends on it. Cost accepted: none. Revisit: only if the repo is renamed (not planned).
