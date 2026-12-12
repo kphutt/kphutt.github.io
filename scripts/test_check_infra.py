@@ -177,6 +177,13 @@ class LockConstraints(unittest.TestCase):
         self.assertIn("cloudflare/cloudflare: .terraform.lock.hcl says", out)
         self.assertTrue(all(ln.startswith("lock check: ") for ln in out.splitlines()), out)
 
+    def test_a_missing_constraints_line_does_not_hide_later_providers(self):
+        no_google = LOCK.replace('  constraints = "~> 8.12.0"\n', "", 1)
+        ok, out = lock_check(no_google.replace('constraints = "~> 5.29.0"', 'constraints = "~> 5.0.0"'))
+        self.assertIs(ok, False)
+        self.assertIn("hashicorp/google: .terraform.lock.hcl has 0", out)
+        self.assertIn("cloudflare/cloudflare: .terraform.lock.hcl says", out)
+
 
 class MainRunsTheLockCheck(unittest.TestCase):
     def run_main(self, lock_ok: bool):
