@@ -33,12 +33,12 @@ def fix_lock_constraints(infra: Path | None = None) -> bool:
     with open(path, encoding="utf-8", newline="") as f:
         lock = f.read()
     for finding in findings:
-        start, end, text = finding.fix
-        print(f'fixed: {finding.source}: constraints = "{lock[start:end]}" is now "{text}"')
+        fix = finding.fix
+        print(f'fixed: {fix.source}: constraints = "{lock[fix.start:fix.end]}" is now "{fix.text}"')
     # Back to front, so an earlier edit does not move the offsets of a later one.
-    for finding in sorted(findings, key=lambda f: f.fix[0], reverse=True):
-        start, end, text = finding.fix
-        lock = lock[:start] + text + lock[end:]
+    for finding in sorted(findings, key=lambda f: f.fix.start, reverse=True):
+        fix = finding.fix
+        lock = lock[:fix.start] + fix.text + lock[fix.end:]
     if findings:
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(lock)

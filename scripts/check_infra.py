@@ -680,12 +680,19 @@ LOCK_BLOCK = re.compile(r'^provider\s+"registry\.opentofu\.org/([^"]+)"\s*\{(.*?
 FIX_COMMAND = "python scripts/fix_lock_constraints.py"
 
 
+class Fix(NamedTuple):
+    """Replace lock[start:end] with `text`, which repairs `source`'s constraints line."""
+    source: str
+    start: int
+    end: int
+    text: str
+
+
 class LockFinding(NamedTuple):
-    """One thing wrong with the lock. `fix` is (start, end, text) in the lock file's text when
-    replacing that span repairs it, and None when only `tofu init` can."""
+    """One thing wrong with the lock. `fix` is set when one Fix repairs it, and None when only
+    `tofu init` can."""
     message: str
-    fix: tuple[int, int, str] | None = None
-    source: str | None = None
+    fix: Fix | None = None
 
 
 def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
@@ -729,7 +736,7 @@ def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
             findings.append(LockFinding(
                 f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but versions.tf says "
                 f"\"{version}\"; run `{FIX_COMMAND}` to set the lock's constraints line to "
-                f"\"{version}\"", (at, at + len(got), version), source))
+                f"\"{version}\"", Fix(source, at, at + len(got), version)))
     return findings
 
 
