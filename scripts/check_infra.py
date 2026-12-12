@@ -7,7 +7,8 @@ registry commands the deployer's role allows, they never name a revision (so Ope
 change either service's template after a deploy), and Cloudflare records are held to two
 files: the production records (the live site at kphutt.com and www, and email) only in
 infra/dns.tf, with every value written out, and the test name's records only under the test
-name. Then the same four commands in both places:
+name. A fourth keeps each provider's `constraints` line in the lock file equal to its version
+in infra/versions.tf. Then the same four commands in both places:
 
     tofu fmt -check -recursive
     tofu init -backend=false -input=false
@@ -667,12 +668,59 @@ def check_cloudflare(infra: Path = INFRA) -> bool:
     return not problems
 
 
+# Every provider's `constraints` line in infra/.terraform.lock.hcl must equal its `version` in
+# infra/versions.tf. Dependabot moves the lock's `version` and the hashes but leaves the old
+# `constraints` line, and tofu rewrites that line at the next `tofu init` on the machine that
+# applies, so the stale line goes unseen until then.
+PROVIDER_ENTRY = re.compile(r'^[ \t]*([\w-]+)[ \t]*=[ \t]*\{([^{}]*)\}', re.M)
+LOCK_BLOCK = re.compile(r'^provider\s+"registry\.opentofu\.org/([^"]+)"\s*\{(.*?)^\}', re.M | re.S)
+
+
+def check_lock_constraints(infra: Path = INFRA) -> bool:
+    versions = (infra / "versions.tf").read_text(encoding="utf-8")
+    start = re.search(r"^\s*required_providers\s*\{", versions, re.M)
+    wanted: dict[str, str] = {}
+    if start:
+        for m in PROVIDER_ENTRY.finditer(versions, start.end()):
+            body = m.group(2)
+            source = re.search(r'^\s*source\s*=\s*"([^"]+)"', body, re.M)
+            version = re.search(r'^\s*version\s*=\s*"([^"]+)"', body, re.M)
+            if source and version:
+                wanted[source.group(1)] = version.group(1)
+    if not wanted:
+        print("lock check: found no provider with a source and version in infra/versions.tf")
+        return False
+    lock = (infra / ".terraform.lock.hcl").read_text(encoding="utf-8")
+    blocks = {m.group(1): m.group(2) for m in LOCK_BLOCK.finditer(lock)}
+    problems = []
+    for source, version in wanted.items():
+        body = blocks.get(source)
+        if body is None:
+            problems.append(f"{source}: no block in .terraform.lock.hcl; run `tofu init` in infra/ "
+                            f"and commit the lock file")
+            continue
+        found = re.findall(r'^\s*constraints\s*=\s*"([^"]*)"', body, re.M)
+        if len(found) != 1:
+            problems.append(f"{source}: .terraform.lock.hcl has {len(found)} constraints lines, want 1; "
+                            f"run `tofu init` in infra/ and commit the lock file")
+        elif found[0] != version:
+            problems.append(f"{source}: .terraform.lock.hcl says constraints = \"{found[0]}\" but "
+                            f"versions.tf says \"{version}\"; set the lock's constraints line to "
+                            f"\"{version}\"")
+    for p in problems:
+        print(f"lock check: {p}")
+    return not problems
+
+
 def main() -> int:
     if not check_deployer_commands():
         print("\ninfra check FAILED: a deploy step uses a registry command the deployer cannot run", file=sys.stderr)
         return 1
     if not check_revision_naming():
         print("\ninfra check FAILED: the service template's revision name must stay empty", file=sys.stderr)
+        return 1
+    if not check_lock_constraints():
+        print("\ninfra check FAILED: a lock constraints line differs from infra/versions.tf", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory(prefix="check-infra-") as tmp:
         infra = snapshot(Path(tmp))

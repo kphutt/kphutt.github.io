@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import re
 import shutil
 import sys
 import tempfile
@@ -81,6 +82,85 @@ class IdentityRecordGuard(unittest.TestCase):
 
     def test_changed_did_is_refused(self):
         self.assertFalse(guard(DNS.replace("25m67qcipzldd2mitkbaqth4", "other"))[0])
+
+
+VERSIONS = (c.INFRA / "versions.tf").read_text(encoding="utf-8")
+LOCK = (c.INFRA / ".terraform.lock.hcl").read_text(encoding="utf-8")
+
+
+def lock_check(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str]:
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / ".terraform.lock.hcl").write_text(lock_text, encoding="utf-8")
+        (Path(d) / "versions.tf").write_text(versions_text, encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ok = c.check_lock_constraints(Path(d))
+        return ok, out.getvalue()
+
+
+def break_constraint(source: str) -> str:
+    """The committed lock with one provider's constraints line made wrong."""
+    marker = f'registry.opentofu.org/{source}"'
+    head, tail = LOCK.split(marker, 1)
+    return head + marker + tail.replace('constraints = "', 'constraints = "x', 1)
+
+
+class LockConstraints(unittest.TestCase):
+    def test_committed_files_pass(self):
+        self.assertEqual(lock_check(LOCK), (True, ""))
+
+    def test_stale_constraint_fails_and_says_how_to_fix_it(self):
+        stale = LOCK.replace('constraints = "~> 8.12.0"', 'constraints = "~> 8.9.0"', 1)
+        self.assertNotEqual(stale, LOCK)
+        ok, out = lock_check(stale)
+        self.assertFalse(ok)
+        for part in ("hashicorp/google", "~> 8.9.0", "~> 8.12.0", "set the lock's constraints"):
+            self.assertIn(part, out)
+
+    def test_every_provider_is_compared(self):
+        for source in ("cloudflare/cloudflare", "hashicorp/archive", "hashicorp/google",
+                       "hashicorp/google-beta"):
+            with self.subTest(source=source):
+                ok, out = lock_check(break_constraint(source))
+                self.assertFalse(ok)
+                self.assertEqual(out.count("lock check:"), 1)
+                self.assertIn(f"{source}:", out)
+
+    def test_provider_missing_from_the_lock_fails(self):
+        start = LOCK.index('provider "registry.opentofu.org/hashicorp/archive"')
+        end = LOCK.index("\n}\n", start) + 3
+        ok, out = lock_check(LOCK[:start] + LOCK[end:])
+        self.assertFalse(ok)
+        self.assertIn("hashicorp/archive: no block", out)
+
+    def test_provider_without_a_constraints_line_fails(self):
+        lines = [ln for ln in LOCK.splitlines(keepends=True) if '"~> 2.8.1"' not in ln]
+        ok, out = lock_check("".join(lines))
+        self.assertFalse(ok)
+        self.assertIn("hashicorp/archive: .terraform.lock.hcl has 0 constraints lines", out)
+
+    def test_two_constraints_lines_fail(self):
+        line = '  constraints = "~> 2.8.1"\n'
+        ok, out = lock_check(LOCK.replace(line, line * 2))
+        self.assertFalse(ok)
+        self.assertIn("has 2 constraints lines", out)
+
+    def test_changed_versions_tf_is_compared(self):
+        ok, out = lock_check(LOCK, VERSIONS.replace("~> 5.29.0", "~> 5.30.0"))
+        self.assertFalse(ok)
+        self.assertIn("cloudflare/cloudflare", out)
+        self.assertIn("~> 5.30.0", out)
+
+    def test_versions_tf_with_no_providers_fails_rather_than_passing(self):
+        ok, out = lock_check(LOCK, "terraform {\n}\n")
+        self.assertFalse(ok)
+        self.assertIn("found no provider", out)
+
+    def test_versions_tf_without_any_version_lines_fails(self):
+        bare = re.sub(r'^\s*version\s*=.*$', "", VERSIONS, flags=re.M)
+        ok, out = lock_check(LOCK, bare)
+        self.assertFalse(ok)
+        self.assertIn("found no provider", out)
 
 
 if __name__ == "__main__":
