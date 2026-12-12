@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 REPO = Path(__file__).resolve().parent.parent
 INFRA = REPO / "infra"
@@ -676,7 +677,20 @@ PROVIDER_ENTRY = re.compile(r'^[ \t]*([\w-]+)[ \t]*=[ \t]*\{([^{}]*)\}', re.M)
 LOCK_BLOCK = re.compile(r'^provider\s+"registry\.opentofu\.org/([^"]+)"\s*\{(.*?)^\}', re.M | re.S)
 
 
-def check_lock_constraints(infra: Path = INFRA) -> bool:
+FIX_COMMAND = "python scripts/fix_lock_constraints.py"
+
+
+class LockFinding(NamedTuple):
+    """One thing wrong with the lock. `fix` is (start, end, text) in the lock file's text when
+    replacing that span repairs it, and None when only `tofu init` can."""
+    source: str
+    message: str
+    fix: tuple[int, int, str] | None
+
+
+def lock_findings(infra: Path = INFRA) -> list[LockFinding]:
+    """Compare infra/versions.tf with infra/.terraform.lock.hcl. Shared by the check and by
+    scripts/fix_lock_constraints.py, so the two read both files the same way."""
     versions = (infra / "versions.tf").read_text(encoding="utf-8")
     start = re.search(r"^\s*required_providers\s*\{", versions, re.M)
     wanted: dict[str, str] = {}
@@ -690,30 +704,40 @@ def check_lock_constraints(infra: Path = INFRA) -> bool:
                 address = source.group(1).lower().removeprefix("registry.opentofu.org/")
                 wanted[address] = version.group(1)
     if not wanted:
-        print("lock check: found no provider with a source and version in infra/versions.tf")
-        return False
-    lock = (infra / ".terraform.lock.hcl").read_text(encoding="utf-8")
-    blocks = {m.group(1): m.group(2) for m in LOCK_BLOCK.finditer(lock)}
-    problems = []
+        return [LockFinding("", "found no provider with a source and version in infra/versions.tf", None)]
+    # newline="" keeps every line ending as it is, so a fix's offsets match the bytes on disk.
+    with open(infra / ".terraform.lock.hcl", encoding="utf-8", newline="") as f:
+        lock = f.read()
+    blocks = {m.group(1): m for m in LOCK_BLOCK.finditer(lock)}
+    findings = []
     for source, version in wanted.items():
-        body = blocks.get(source)
-        if body is None:
-            problems.append(f"{source}: no block in .terraform.lock.hcl; run `tofu init` in infra/ "
-                            f"and commit the lock file")
+        block = blocks.get(source)
+        if block is None:
+            findings.append(LockFinding(source, f"{source}: no block in .terraform.lock.hcl; run `tofu init` in "
+                                        f"infra/ and commit the lock file", None))
             continue
-        found = re.findall(r'^\s*constraints\s*=\s*"([^"]*)"', body, re.M)
+        found = list(re.finditer(r'^\s*constraints\s*=\s*"([^"]*)"', block.group(2), re.M))
         if len(found) != 1:
-            problems.append(f"{source}: .terraform.lock.hcl has {len(found)} constraints lines, want 1; "
-                            f"run `tofu init` in infra/ and commit the lock file")
+            findings.append(LockFinding(source, f"{source}: .terraform.lock.hcl has {len(found)} constraints "
+                                        f"lines, want 1; run `tofu init` in infra/ and commit the lock "
+                                        f"file", None))
             continue
-        [got] = found
+        [line] = found
+        got = line.group(1)
         if got != version:
-            problems.append(f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but "
-                            f"versions.tf says \"{version}\"; set the lock's constraints line to "
-                            f"\"{version}\"")
-    for p in problems:
-        print(f"lock check: {p}")
-    return not problems
+            at = block.start(2) + line.start(1)
+            findings.append(LockFinding(
+                source, f"{source}: .terraform.lock.hcl says constraints = \"{got}\" but versions.tf says "
+                f"\"{version}\"; run `{FIX_COMMAND}` to set the lock's constraints line to "
+                f"\"{version}\"", (at, at + len(got), version)))
+    return findings
+
+
+def check_lock_constraints(infra: Path = INFRA) -> bool:
+    findings = lock_findings(infra)
+    for f in findings:
+        print(f"lock check: {f.message}")
+    return not findings
 
 
 def main() -> int:
