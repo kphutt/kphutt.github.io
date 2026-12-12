@@ -36,6 +36,7 @@ mise exec -- hugo server -D       # Local dev server with drafts
 mise exec -- hugo                 # Build to /public
 python scripts/local_verify.py    # Run the CI build gate locally
 python scripts/check_infra.py     # Check infra/ offline (fmt, validate, plan tests)
+python scripts/fix_lock_constraints.py  # After a provider bump: fix the lock's stale constraints lines
 python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, headers)
 ```
 

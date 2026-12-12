@@ -85,8 +85,8 @@ class IdentityRecordGuard(unittest.TestCase):
         self.assertFalse(guard(DNS.replace("25m67qcipzldd2mitkbaqth4", "other"))[0])
 
 
-VERSIONS = (c.INFRA / "versions.tf").read_text(encoding="utf-8")
-LOCK = (c.INFRA / ".terraform.lock.hcl").read_text(encoding="utf-8")
+# A made-up fixture, so a provider bump never breaks these tests (the committed files get one test).
+from lock_fixture import ARCHIVE, CLOUDFLARE, GOOGLE, LOCK, VERSIONS  # noqa: E402
 
 
 def lock_check(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str]:
@@ -100,24 +100,30 @@ def lock_check(lock_text: str, versions_text: str = VERSIONS) -> tuple[bool, str
 
 
 def break_constraint(source: str) -> str:
-    """The committed lock with one provider's constraints line made wrong."""
+    """The fixture lock with one provider's constraints line made wrong."""
     marker = f'registry.opentofu.org/{source}"'
     head, tail = LOCK.split(marker, 1)
     return head + marker + tail.replace('constraints = "', 'constraints = "x', 1)
 
 
 class LockConstraints(unittest.TestCase):
-    def test_committed_files_pass(self):
+    def test_fixture_passes(self):
         ok, out = lock_check(LOCK)
         self.assertIs(ok, True)
         self.assertEqual(out, "")
 
+    def test_committed_files_pass(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertIs(c.check_lock_constraints(), True)
+        self.assertEqual(out.getvalue(), "")
+
     def test_stale_constraint_fails_and_says_how_to_fix_it(self):
-        stale = LOCK.replace('constraints = "~> 8.12.0"', 'constraints = "~> 8.9.0"', 1)
+        stale = LOCK.replace(f'constraints = "{GOOGLE}"', 'constraints = "~> 7.1.0"', 1)
         self.assertNotEqual(stale, LOCK)
         ok, out = lock_check(stale)
         self.assertFalse(ok)
-        for part in ("hashicorp/google", "~> 8.9.0", "~> 8.12.0", "set the lock's constraints"):
+        for part in ("hashicorp/google", "~> 7.1.0", GOOGLE, "set the lock's constraints"):
             self.assertIn(part, out)
 
     def test_every_provider_is_compared(self):
@@ -137,13 +143,13 @@ class LockConstraints(unittest.TestCase):
         self.assertIn("hashicorp/archive: no block", out)
 
     def test_provider_without_a_constraints_line_fails(self):
-        lines = [ln for ln in LOCK.splitlines(keepends=True) if '"~> 2.8.1"' not in ln]
+        lines = [ln for ln in LOCK.splitlines(keepends=True) if f'"{ARCHIVE}"' not in ln]
         ok, out = lock_check("".join(lines))
         self.assertFalse(ok)
         self.assertIn("hashicorp/archive: .terraform.lock.hcl has 0 constraints lines", out)
 
     def test_two_constraints_lines_fail(self):
-        line = '  constraints = "~> 2.8.1"\n'
+        line = f'  constraints = "{ARCHIVE}"\n'
         ok, out = lock_check(LOCK.replace(line, line * 2))
         self.assertFalse(ok)
         self.assertIn("has 2 constraints lines", out)
@@ -156,10 +162,10 @@ class LockConstraints(unittest.TestCase):
                 self.assertEqual(lock_check(LOCK, versions), (True, ""))
 
     def test_changed_versions_tf_is_compared(self):
-        ok, out = lock_check(LOCK, VERSIONS.replace("~> 5.29.0", "~> 5.30.0"))
+        ok, out = lock_check(LOCK, VERSIONS.replace(CLOUDFLARE, "~> 5.2.0"))
         self.assertFalse(ok)
         self.assertIn("cloudflare/cloudflare", out)
-        self.assertIn("~> 5.30.0", out)
+        self.assertIn("~> 5.2.0", out)
 
     def test_versions_tf_with_no_providers_fails_rather_than_passing(self):
         ok, out = lock_check(LOCK, "terraform {\n}\n")
@@ -185,8 +191,8 @@ class LockConstraints(unittest.TestCase):
         self.assertTrue(all(ln.startswith("lock check: ") for ln in out.splitlines()), out)
 
     def test_a_missing_constraints_line_does_not_hide_later_providers(self):
-        no_google = LOCK.replace('  constraints = "~> 8.12.0"\n', "", 1)
-        ok, out = lock_check(no_google.replace('constraints = "~> 5.29.0"', 'constraints = "~> 5.0.0"'))
+        no_google = LOCK.replace(f'  constraints = "{GOOGLE}"\n', "", 1)
+        ok, out = lock_check(no_google.replace(f'constraints = "{CLOUDFLARE}"', 'constraints = "~> 5.0.0"'))
         self.assertIs(ok, False)
         self.assertIn("hashicorp/google: .terraform.lock.hcl has 0", out)
         self.assertIn("cloudflare/cloudflare: .terraform.lock.hcl says", out)
