@@ -148,6 +148,13 @@ class LockConstraints(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("has 2 constraints lines", out)
 
+    def test_other_spellings_of_a_provider_address_match_its_lock_block(self):
+        for spelling in ("registry.opentofu.org/hashicorp/google", "HashiCorp/Google"):
+            with self.subTest(spelling=spelling):
+                versions = VERSIONS.replace('"hashicorp/google"', f'"{spelling}"')
+                self.assertNotEqual(versions, VERSIONS)
+                self.assertEqual(lock_check(LOCK, versions), (True, ""))
+
     def test_changed_versions_tf_is_compared(self):
         ok, out = lock_check(LOCK, VERSIONS.replace("~> 5.29.0", "~> 5.30.0"))
         self.assertFalse(ok)

@@ -686,7 +686,9 @@ def check_lock_constraints(infra: Path = INFRA) -> bool:
             source = re.search(r'^\s*source\s*=\s*"([^"]+)"', body, re.M)
             version = re.search(r'^\s*version\s*=\s*"([^"]+)"', body, re.M)
             if source and version:
-                wanted[source.group(1)] = version.group(1)
+                # The lock spells every address in lower case, and versions.tf may name the host.
+                address = source.group(1).lower().removeprefix("registry.opentofu.org/")
+                wanted[address] = version.group(1)
     if not wanted:
         print("lock check: found no provider with a source and version in infra/versions.tf")
         return False
