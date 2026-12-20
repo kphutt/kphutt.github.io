@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 import urllib.parse
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -501,13 +502,21 @@ class ConnectSrc(unittest.TestCase):
                                 self.problems(broader))
 
 
-@unittest.skipUnless(cb.THEME.is_dir(), "the theme submodule is not checked out")
+THEME = Path(__file__).resolve().parent.parent / "themes" / "PaperMod" / "layouts"
+
+
+@unittest.skipUnless(THEME.is_dir(), "the theme submodule is not checked out")
 class ThemePins(unittest.TestCase):
-    """The pinned hashes match the theme commit this repo checks out."""
+    """The pinned hashes match the theme commit this repo checks out.
+
+    The theme is found from this test's folder, not from check_build's, so the test still
+    runs when check_build is imported from somewhere else.
+    """
 
     def test_committed_pins_match_the_theme(self):
         failures: list = []
-        cb.check_theme_overrides(failures)
+        with mock.patch.object(cb, "THEME", THEME):
+            cb.check_theme_overrides(failures)
         self.assertEqual(failures, [])
 
 
