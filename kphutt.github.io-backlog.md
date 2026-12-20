@@ -9,11 +9,13 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-10
+Next ID: KP-12
 
 ## Needs the maintainer
 
 - KP-1: run `python scripts/apply_infra.py` from current `main` and approve its 1Password prompt
+- KP-10: say whether the new headshot goes on the Google profile only, or on the other profiles too
+- KP-11: give one to three symbol ideas for the favicon
 
 ## In progress
 
@@ -31,12 +33,13 @@ Next ID: KP-10
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-9 | Fix a stale lock constraint with one command | agent | Since [#102](https://github.com/kphutt/kphutt.github.io/pull/102), every Dependabot provider bump fails the `infra` check until its `constraints` line in `infra/.terraform.lock.hcl` is edited by hand. One command would remove that hand edit, and [#99](https://github.com/kphutt/kphutt.github.io/pull/99) is the first bump that needs it. | Add a small script beside `scripts/check_infra.py` that reuses the parsing in `check_lock_constraints` ([#102](https://github.com/kphutt/kphutt.github.io/pull/102)) to set each stale `constraints` line to the version in `infra/versions.tf` and change nothing else, with tests, and name it in the check's failure message | Run on a lock with a stale `constraints` line, the script changes only that line and `python scripts/check_infra.py` then gets past the lock check; a test shows both; the failure message names the command |
 
 ## Needs definition
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
+| KP-10 | Pick where the new headshot goes, and match the wide preview card | maintainer | [#87](https://github.com/kphutt/kphutt.github.io/pull/87) changed the headshot (`static/images/kphutt.jpg`), but the wide link-preview card `static/images/kphutt-wide.jpg`, the `images` entry in `hugo.toml`, still shows the old photo. Which outside profiles move to the new photo is not decided. | Missing: whether the new photo goes on the Google profile only, or on it and the other profiles too; after that an agent remakes `kphutt-wide.jpg` from the new photo | A merged change to `kphutt.github.io-notes.md` § Decisions |
+| KP-11 | Pick a personal symbol for the favicon | maintainer | On 2026-11-16 the maintainer chose to replace the favicon, which `scripts/make_favicons.py` generates, with a personal symbol. No symbol has been picked, so nothing can be drawn yet. | Missing: one to three symbol ideas for an agent to draw as favicon options | A merged change to `kphutt.github.io-notes.md` § Decisions |
 
 ## How this file works
 
