@@ -501,5 +501,15 @@ class ConnectSrc(unittest.TestCase):
                                 self.problems(broader))
 
 
+@unittest.skipUnless(cb.THEME.is_dir(), "the theme submodule is not checked out")
+class ThemePins(unittest.TestCase):
+    """The pinned hashes match the theme commit this repo checks out."""
+
+    def test_committed_pins_match_the_theme(self):
+        failures: list = []
+        cb.check_theme_overrides(failures)
+        self.assertEqual(failures, [])
+
+
 if __name__ == "__main__":
     unittest.main()
