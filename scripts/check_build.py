@@ -114,9 +114,9 @@ MIN_HSTS_MAX_AGE = 31536000
 # theme file against the copy, carry the change over, and update the hash.
 THEME = Path(__file__).resolve().parent.parent / "themes" / "PaperMod" / "layouts"
 OVERRIDDEN_THEME_FILES = {
-    "_partials/head.html": "c7ef58590d6e4c755f1d2a575668095f3539475c61b39fdc12fd6e30025d30b0",
+    "_partials/head.html": "5297ba715fc7d2526f1a44e064b05d0099084f76f9f23bbfb1f5e564c3d4d317",
     "_partials/footer.html": "94921247defd67d205aaa2358d96365664e75de4a30d44b0ed36c6635c738543",
-    "_partials/templates/schema_json.html": "3fd05ccc156d8eda928c923776b53044097600c9c31a4812e3ebcfe9196b2ffa",
+    "_partials/templates/schema_json.html": "40c412015c0dea8ed97640a42eef08806c08a3420a73e56a14169ede625971d7",
     "_partials/templates/opengraph.html": "49e92e8239e5e050920a05ebf97578652b5647b17ec8b3c7f10362bef291ffea",
     "_partials/templates/twitter_cards.html": "329cc121fc4f838d5f36d3efd797200e94231b612278f5d97c346a8546a87811",
 }
