@@ -9,13 +9,12 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-12
+Next ID: KP-11
 
 ## Needs the maintainer
 
 - KP-1: run `python scripts/apply_infra.py` from current `main` and approve its 1Password prompt
-- KP-10: say whether the new headshot goes on the Google profile only, or on the other profiles too
-- KP-11: give one to three symbol ideas for the favicon
+- KP-10: give one to three symbol ideas for the favicon
 
 ## In progress
 
@@ -38,8 +37,7 @@ Next ID: KP-12
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-10 | Pick where the new headshot goes, and match the wide preview card | maintainer | [#87](https://github.com/kphutt/kphutt.github.io/pull/87) changed the headshot (`static/images/kphutt.jpg`), but the wide link-preview card `static/images/kphutt-wide.jpg`, the `images` entry in `hugo.toml`, still shows the old photo. Which outside profiles move to the new photo is not decided. | Missing: whether the new photo goes on the Google profile only, or on it and the other profiles too; after that an agent remakes `kphutt-wide.jpg` from the new photo | A merged change to `kphutt.github.io-notes.md` § Decisions |
-| KP-11 | Pick a personal symbol for the favicon | maintainer | On 2026-11-16 the maintainer chose to replace the favicon, which `scripts/make_favicons.py` generates, with a personal symbol. No symbol has been picked, so nothing can be drawn yet. | Missing: one to three symbol ideas for an agent to draw as favicon options | A merged change to `kphutt.github.io-notes.md` § Decisions |
+| KP-10 | Pick a personal symbol for the favicon | maintainer | The maintainer wants a personal symbol in place of the favicon that `scripts/make_favicons.py` generates. No symbol has been picked, so nothing can be drawn yet. | Missing: one to three symbol ideas for an agent to draw as favicon options | A merged change to `kphutt.github.io-notes.md` § Decisions |
 
 ## How this file works
 
