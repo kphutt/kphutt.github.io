@@ -106,6 +106,35 @@ def break_constraint(source: str) -> str:
     return head + marker + tail.replace('constraints = "', 'constraints = "x', 1)
 
 
+def guard_explorables(text: str) -> tuple[bool, str]:
+    """check_cloudflare on a copy of infra/ with explorables.tf replaced by text."""
+    with tempfile.TemporaryDirectory() as d:
+        for f in c.INFRA.glob("*.tf"):
+            shutil.copy(f, d)
+        (Path(d) / c.EXPLORABLES_TF).write_text(text, encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ok = c.check_cloudflare(Path(d))
+        return ok, out.getvalue()
+
+
+class ExplorablesMappingGuard(unittest.TestCase):
+    """Each name of the explorables service is held to the full mapping rule, not just its name."""
+
+    TEXT = (c.INFRA / c.EXPLORABLES_TF).read_text(encoding="utf-8")
+
+    def test_each_mapping_needs_prevent_destroy(self):
+        for name in ("explorables", "explainables", "explainers"):
+            with self.subTest(name=name):
+                head, tail = self.TEXT.split(f'resource "google_cloud_run_domain_mapping" "{name}" {{', 1)
+                self.assertIn("prevent_destroy = true", tail)
+                text = (head + f'resource "google_cloud_run_domain_mapping" "{name}" {{'
+                        + tail.replace("prevent_destroy = true", "prevent_destroy = false", 1))
+                ok, out = guard_explorables(text)
+                self.assertFalse(ok)
+                self.assertIn(f"google_cloud_run_domain_mapping.{name}", out)
+
+
 class LockConstraints(unittest.TestCase):
     def test_fixture_passes(self):
         ok, out = lock_check(LOCK)
