@@ -192,3 +192,43 @@ resource "google_cloud_run_domain_mapping" "explainables" {
     }
   }
 }
+
+# explainers.kphutt.com: a third name for the same service, beside explainables.kphutt.com
+# (the current one) and explorables.kphutt.com (the old one, which answers with a 301). It
+# serves the same pages. The cloud ids keep the name explorables, and the other two mappings
+# stay as they are.
+locals {
+  explainers_mapping_records = {
+    "cname" = { type = "CNAME", content = "ghs.googlehosted.com" }
+  }
+
+  explainers_mapping_expected = toset([for r in values(local.explainers_mapping_records) : "${r.type} ${lower(r.content)}"])
+}
+
+resource "google_cloud_run_domain_mapping" "explainers" {
+  location = var.region
+  name     = "explainers.${local.zone_name}"
+
+  metadata {
+    namespace = var.project_id
+  }
+
+  spec {
+    route_name = google_cloud_run_v2_service.explorables.name
+  }
+
+  depends_on = [google_site_verification_web_resource.apex]
+
+  lifecycle {
+    prevent_destroy = true
+
+    postcondition {
+      condition = try(
+        length(self.status[0].resource_records) == length(local.explainers_mapping_records)
+        && toset([for r in self.status[0].resource_records : "${r.type} ${lower(trimsuffix(r.rrdata, "."))}"]) == local.explainers_mapping_expected,
+        false
+      )
+      error_message = "The explainers.kphutt.com mapping asked for DNS records other than local.explainers_mapping_records (explorables.tf). Read them with `gcloud beta run domain-mappings describe --domain explainers.kphutt.com` and change that list, and dns.tf's, in review."
+    }
+  }
+}

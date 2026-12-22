@@ -104,6 +104,21 @@ override_resource {
   }
 }
 
+# explainers.kphutt.com's mapping (explorables.tf) asks for one CNAME, as explorables does.
+override_resource {
+  target = google_cloud_run_domain_mapping.explainers
+  values = {
+    status = [{
+      conditions          = []
+      observed_generation = 1
+      mapped_route_name   = "explorables"
+      resource_records = [
+        { name = "explainers", type = "CNAME", rrdata = "ghs.googlehosted.com." },
+      ]
+    }]
+  }
+}
+
 variables {
   apex_verification_expected = "abc123def gv-mockedapex.dv.googlehosted.com"
   project_id                 = "test-site-project"
@@ -121,14 +136,15 @@ run "the_production_records_are_exactly_these" {
   command = plan
 
   assert {
-    condition     = length(cloudflare_dns_record.web) == 9 && length(cloudflare_dns_record.mail) == 10 && length(cloudflare_dns_record.services) == 3 && length(cloudflare_dns_record.identity) == 1
-    error_message = "The zone has 23 production records: web (4 apex A, 4 apex AAAA, www), mail (7 MX, 3 TXT), services (lodestar, explorables, explainables) and identity (the Bluesky handle)."
+    condition     = length(cloudflare_dns_record.web) == 9 && length(cloudflare_dns_record.mail) == 10 && length(cloudflare_dns_record.services) == 4 && length(cloudflare_dns_record.identity) == 1
+    error_message = "The zone has 24 production records: web (4 apex A, 4 apex AAAA, www), mail (7 MX, 3 TXT), services (lodestar, explorables, explainables, explainers) and identity (the Bluesky handle)."
   }
   assert {
     condition = toset([for r in values(cloudflare_dns_record.services) : "${r.name} ${r.type} ${r.content}"]) == toset([
       "lodestar.kphutt.com CNAME ghs.googlehosted.com",
       "explorables.kphutt.com CNAME ghs.googlehosted.com",
       "explainables.kphutt.com CNAME ghs.googlehosted.com",
+      "explainers.kphutt.com CNAME ghs.googlehosted.com",
     ])
     error_message = "A service record's name, type or value changed. Change it here and in dns.tf, in review."
   }
@@ -255,7 +271,7 @@ run "the_test_name_does_not_change_the_production_records" {
   }
 
   assert {
-    condition     = length(cloudflare_dns_record.web) == 9 && length(cloudflare_dns_record.mail) == 10 && length(cloudflare_dns_record.services) == 3 && length(cloudflare_dns_record.identity) == 1 && length(cloudflare_dns_record.test) == 8
+    condition     = length(cloudflare_dns_record.web) == 9 && length(cloudflare_dns_record.mail) == 10 && length(cloudflare_dns_record.services) == 4 && length(cloudflare_dns_record.identity) == 1 && length(cloudflare_dns_record.test) == 8
     error_message = "Turning the test name on adds its records and leaves the production records as they are."
   }
 }
@@ -280,6 +296,10 @@ run "the_web_records_are_what_the_mappings_ask_for" {
   assert {
     condition     = toset([for r in values(cloudflare_dns_record.services) : "${r.type} ${lower(r.content)}" if r.name == "explainables.kphutt.com"]) == local.explainables_mapping_expected && length([for r in values(cloudflare_dns_record.services) : r if r.name == "explainables.kphutt.com"]) == length(local.explainables_mapping_records)
     error_message = "The explainables record must be exactly local.explainables_mapping_records (explorables.tf)."
+  }
+  assert {
+    condition     = toset([for r in values(cloudflare_dns_record.services) : "${r.type} ${lower(r.content)}" if r.name == "explainers.kphutt.com"]) == local.explainers_mapping_expected && length([for r in values(cloudflare_dns_record.services) : r if r.name == "explainers.kphutt.com"]) == length(local.explainers_mapping_records)
+    error_message = "The explainers record must be exactly local.explainers_mapping_records (explorables.tf)."
   }
 }
 
