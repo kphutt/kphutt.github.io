@@ -149,7 +149,7 @@ def project(apply: bool) -> None:
 
 
 # The explorables repository (explorables-repo.tf). Its default matches variables.tf.
-EXPLORABLES_REPOSITORY = "kphutt/explorables"
+EXPLORABLES_REPOSITORY = "kphutt/explainers"
 
 
 def explorables_repository() -> str:
