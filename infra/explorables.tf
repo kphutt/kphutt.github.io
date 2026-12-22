@@ -29,7 +29,7 @@
 #
 # So two things keep this service clear of it:
 #
-#   1. its deploy job (kphutt/explorables, .github/workflows/ci.yml) never passes --tag or
+#   1. its deploy job (kphutt/explainers, .github/workflows/ci.yml) never passes --tag or
 #      --revision-suffix when it creates a revision. Cloud Run names the revision itself and
 #      the template keeps no name. The job tags the revision afterwards, with a traffic-only
 #      update, and fails before any traffic moves if the template has a name anyway. That
@@ -60,7 +60,7 @@ resource "google_cloud_run_v2_service" "explorables" {
       image = "us-docker.pkg.dev/cloudrun/container/hello"
 
       ports {
-        container_port = 8080 # kphutt/explorables' server/sws.toml listens here
+        container_port = 8080 # kphutt/explainers' server/sws.toml listens here
       }
 
       resources {

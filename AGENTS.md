@@ -208,7 +208,8 @@ Add or change an explainer there.
 **What stays here** is the infrastructure, in one OpenTofu state with the rest of the zone:
 the `explorables` Cloud Run service and its public access (`infra/explorables.tf`), the
 domain mappings, the DNS records (`infra/dns.tf`), the uptime and certificate alerts
-(`infra/uptime.tf`), the cost cutoff's cover of it (`infra/cost-cutoff.tf`), and the
+(`infra/uptime.tf`; `explainers.kphutt.com` has no check of its own yet), the cost cutoff's
+cover of it (`infra/cost-cutoff.tf`), and the
 Explainers repository's own deploy identity (`infra/explorables-repo.tf`). That identity
 can push only to the explorables image repository and deploy only the explorables service;
 this repository's deployer has no rights on it. Change any of it here, through review and
