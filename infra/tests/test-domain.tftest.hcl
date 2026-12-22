@@ -130,6 +130,21 @@ override_resource {
   }
 }
 
+# explainers.kphutt.com's mapping (explorables.tf) asks for one CNAME, as explorables does.
+override_resource {
+  target = google_cloud_run_domain_mapping.explainers
+  values = {
+    status = [{
+      conditions          = []
+      observed_generation = 1
+      mapped_route_name   = "explorables"
+      resource_records = [
+        { name = "explainers", type = "CNAME", rrdata = "ghs.googlehosted.com." },
+      ]
+    }]
+  }
+}
+
 variables {
   apex_verification_expected = "abc123def gv-mockedapex.dv.googlehosted.com"
   project_id                 = "test-site-project"
