@@ -340,7 +340,7 @@ The guards:
 A second Cloud Run service, `explorables`, serves `explainables.kphutt.com` (the old name,
 `explorables.kphutt.com`, 301s there), on its own origin
 so the site keeps `script-src 'none'` (`AGENTS.md`, "Explorables"). Its pages, gate,
-container, deploy and rollback are in their own repository, `kphutt/explorables`. Its
+container, deploy and rollback are in their own repository, `kphutt/explainers`. Its
 infrastructure is here, in the same state as the zone. The service has the site's shape:
 scale to zero, the same instance cap, the same explicit TCP startup probe and the site's
 empty runtime account. The cost cutoff turns it off with the site, and the uptime alerts
@@ -368,7 +368,7 @@ resend it and fail with a 409.
 
 ### Its deploy identity (`explorables-repo.tf`)
 
-`kphutt/explorables` (`explorables_github_repository`, by id in `site.tfvars`) deploys the
+`kphutt/explainers` (`explorables_github_repository`, by id in `site.tfvars`) deploys the
 service with an identity of its own, the narrowest that can:
 
 - **Its own service account,** `explorables-deployer`, never the site's `site-deployer`. It
