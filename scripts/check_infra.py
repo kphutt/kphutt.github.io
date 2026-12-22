@@ -263,6 +263,9 @@ MAPPINGS = {
     "explainables": {"file": EXPLORABLES_TF, "name": '"explainables.${local.zone_name}"',
                      "list": "explainables_mapping_records",
                      "allowed": {"CNAME": lambda v: v == "ghs.googlehosted.com"}},
+    "explainers": {"file": EXPLORABLES_TF, "name": '"explainers.${local.zone_name}"',
+                   "list": "explainers_mapping_records",
+                   "allowed": {"CNAME": lambda v: v == "ghs.googlehosted.com"}},
 }
 PRODUCTION_FILE = "dns.tf"
 ZONE = "kphutt.com"

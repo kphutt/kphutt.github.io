@@ -48,7 +48,7 @@ variable "github_repository_id" {
 variable "explorables_github_repository" {
   description = "owner/name of the repository that deploys the explorables service."
   type        = string
-  default     = "kphutt/explorables"
+  default     = "kphutt/explainers"
 
   validation {
     condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.explorables_github_repository))
