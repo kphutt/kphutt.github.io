@@ -352,7 +352,7 @@ watch its `robots.txt`.
 Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 `kphutt.com` is already verified. That record is in `dns.tf`'s service list, DNS only.
 
-`explainables.kphutt.com` is the same service under its new name: a second domain mapping
+`explainables.kphutt.com` is the same service under its second name: a second domain mapping
 onto it, a DNS-only CNAME and its own uptime check (all in `explorables.tf`, `dns.tf` and
 `uptime.tf`). The cloud ids keep the name `explorables`. The old name stays mapped.
 

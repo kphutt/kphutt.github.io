@@ -152,9 +152,9 @@ resource "google_cloud_run_domain_mapping" "explorables" {
   }
 }
 
-# explainables.kphutt.com: the same service under its new name. The site is being renamed from
-# explorables to explainables; this second mapping puts the new name on the existing service
-# first, so nothing is lost while the old name keeps working. The cloud ids (service, registry,
+# explainables.kphutt.com: the same service under its second name. The site was renamed from
+# explorables to explainables (and later to explainers); this second mapping put that name on
+# the existing service first, so nothing was lost while the old name kept working. The cloud ids (service, registry,
 # deployer, WIF provider) keep the name explorables. The old name's mapping above stays, and
 # now answers with a 301 to the new one.
 locals {
@@ -194,7 +194,7 @@ resource "google_cloud_run_domain_mapping" "explainables" {
 }
 
 # explainers.kphutt.com: a third name for the same service, beside explainables.kphutt.com
-# (the current one) and explorables.kphutt.com (the old one, which answers with a 301). It
+# (the previous one) and explorables.kphutt.com (the oldest one, which answers with a 301). It
 # serves the same pages. The cloud ids keep the name explorables, and the other two mappings
 # stay as they are.
 locals {
