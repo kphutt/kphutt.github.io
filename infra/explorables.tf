@@ -1,10 +1,10 @@
 # explorables.kphutt.com: standalone interactive pages, on their own origin. The pages and
-# their deploy are in their own repository, kphutt/explorables; the infrastructure is here.
+# their deploy are in their own repository, kphutt/explainers; the infrastructure is here.
 #
 # The main site's policy is script-src 'none'. An explorable runs its own script files, so it
 # is served from a second Cloud Run service on a subdomain, a separate origin as far as the
 # browser is concerned. The site keeps its policy and its gate unchanged, and nothing on this
-# origin can reach the site's pages. AGENTS.md, "Explorables", says more.
+# origin can reach the site's pages. AGENTS.md, "Explainers", says more.
 #
 # This file holds the service, its public access and its domain mapping. The rest sits where
 # its kind already lives:

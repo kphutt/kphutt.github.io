@@ -342,7 +342,7 @@ The guards:
 A second Cloud Run service, `explorables`, serves `explainables.kphutt.com` and
 `explainers.kphutt.com` (the old name, `explorables.kphutt.com`, 301s to
 `explainables.kphutt.com`), on its own origin
-so the site keeps `script-src 'none'` (`AGENTS.md`, "Explorables"). Its pages, gate,
+so the site keeps `script-src 'none'` (`AGENTS.md`, "Explainers"). Its pages, gate,
 container, deploy and rollback are in their own repository, `kphutt/explainers`. Its
 infrastructure is here, in the same state as the zone. The service has the site's shape:
 scale to zero, the same instance cap, the same explicit TCP startup probe and the site's
