@@ -17,7 +17,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
   - `scripts/smoke.py`: run against a container or a Cloud Run candidate before it gets
     traffic.
 - Explainers: standalone interactive pages at `explainers.kphutt.com`, built and deployed
-  from their own repository, `kphutt/explorables`. Their Cloud Run service and its domain,
+  from their own repository, `kphutt/explainers`. Their Cloud Run service and its domain,
   DNS, alerts and deploy identity are in `infra/` here. See "Explainers" below.
 
 ## Key Decisions
@@ -26,7 +26,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
   output outlived it in working trees by four months)
 - PaperMod theme with custom homepage layout override (`layouts/index.html`)
 - No JavaScript at all on `kphutt.com`, inline or otherwise. No build tools beyond Hugo.
-  Interactive pages go to explainers.kphutt.com, on their own origin, from `kphutt/explorables`.
+  Interactive pages go to explainers.kphutt.com, on their own origin, from `kphutt/explainers`.
 - Content is markdown. Structure is in the content, not the theme.
 
 ## Commands
@@ -202,14 +202,14 @@ browser, so the main site keeps its policy and gate unchanged, and nothing an ex
 can reach the main site's pages.
 
 **Where they live.** The pages, their gate, their header policy, their container and their
-blue-green deploy and rollback are in `kphutt/explorables`, which has its own `AGENTS.md`.
+blue-green deploy and rollback are in `kphutt/explainers`, which has its own `AGENTS.md`.
 Add or change an explainer there.
 
 **What stays here** is the infrastructure, in one OpenTofu state with the rest of the zone:
 the `explorables` Cloud Run service and its public access (`infra/explorables.tf`), the
-domain mapping, the DNS record (`infra/dns.tf`), the uptime and certificate alerts
+domain mappings, the DNS records (`infra/dns.tf`), the uptime and certificate alerts
 (`infra/uptime.tf`), the cost cutoff's cover of it (`infra/cost-cutoff.tf`), and the
-explorables repository's own deploy identity (`infra/explorables-repo.tf`). That identity
+Explainers repository's own deploy identity (`infra/explorables-repo.tf`). That identity
 can push only to the explorables image repository and deploy only the explorables service;
 this repository's deployer has no rights on it. Change any of it here, through review and
 `scripts/apply_infra.py` (`infra/README.md`).

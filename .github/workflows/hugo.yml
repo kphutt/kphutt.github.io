@@ -10,7 +10,7 @@ name: Build and deploy
 # Actions tab.
 #
 # explainers.kphutt.com is built, checked and deployed by its own repository,
-# kphutt/explorables. Its Cloud Run service and the rest of its infrastructure stay in infra/
+# kphutt/explainers. Its Cloud Run service and the rest of its infrastructure stay in infra/
 # here, so the `infra` job checks them.
 #
 # The required status check is `build`, a summary job at the end that passes only when
