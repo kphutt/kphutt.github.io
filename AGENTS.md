@@ -16,9 +16,9 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
     them after review, and CI only deploys images. See `infra/README.md`.
   - `scripts/smoke.py`: run against a container or a Cloud Run candidate before it gets
     traffic.
-- Explorables: standalone interactive pages at `explainers.kphutt.com`, built and deployed
+- Explainers: standalone interactive pages at `explainers.kphutt.com`, built and deployed
   from their own repository, `kphutt/explorables`. Their Cloud Run service and its domain,
-  DNS, alerts and deploy identity are in `infra/` here. See "Explorables" below.
+  DNS, alerts and deploy identity are in `infra/` here. See "Explainers" below.
 
 ## Key Decisions
 - Single homepage does the heavy lifting; posts accrete under `content/posts/`
@@ -189,7 +189,7 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
   failure as above.
   DNSSEC is enabled, which closes most of the path CAA would defend.
 
-## Explorables
+## Explainers
 Standalone interactive pages: JavaScript, SVG, toggles and static files, nothing that runs on
 a server. They are served from `https://explainers.kphutt.com/<slug>/`. The same service
 also answers at `explainables.kphutt.com`, the previous name, and the oldest host,
@@ -198,12 +198,12 @@ also answers at `explainables.kphutt.com`, the previous name, and the oldest hos
 **Why a separate origin.** `kphutt.com`'s policy is `script-src 'none'`, and
 `scripts/check_build.py` fails any script. Putting script under a path on `kphutt.com` would
 share its origin and mean loosening that gate. A subdomain is a separate origin to the
-browser, so the main site keeps its policy and gate unchanged, and nothing an explorable runs
+browser, so the main site keeps its policy and gate unchanged, and nothing an explainer runs
 can reach the main site's pages.
 
 **Where they live.** The pages, their gate, their header policy, their container and their
 blue-green deploy and rollback are in `kphutt/explorables`, which has its own `AGENTS.md`.
-Add or change an explorable there.
+Add or change an explainer there.
 
 **What stays here** is the infrastructure, in one OpenTofu state with the rest of the zone:
 the `explorables` Cloud Run service and its public access (`infra/explorables.tf`), the

@@ -15,7 +15,7 @@ The plan this implements is [docs/design/site-move.md](../docs/design/site-move.
 | `dns.tf` | The zone's production DNS records at Cloudflare: the apex, `www`, mail, services and the Bluesky handle. The only file that may manage them |
 | `test-domain.tf` | The test name: domain mapping, its DNS record at Cloudflare, ownership proof. Off by default |
 | `site-domain.tf` | The live names: ownership proof for `kphutt.com`, and the mappings for `kphutt.com` and `www` |
-| `explorables.tf` | The explorables service and its mappings for `explorables.kphutt.com`, `explainables.kphutt.com` and `explainers.kphutt.com` |
+| `explorables.tf` | The explorables service and its mappings for `explorables.kphutt.com` and `explainables.kphutt.com` |
 | `explorables-repo.tf` | The explorables repository's own deployer, image repository and WIF provider |
 | `outputs.tf` | The values the deploy workflow needs as repository variables |
 | `../infra-apply.toml` | Settings for `scripts/apply_infra.py`: backend, 1Password references, steps |
@@ -93,8 +93,8 @@ Optional steps after the apply:
   the real one.
 - `--check-live MINUTES`: wait for every domain mapping in the project to be Ready and serve
   a valid certificate, then run `scripts/smoke.py` against the live site names
-  (`[live.smoke]` in `infra-apply.toml`). `explorables.kphutt.com`, `explainables.kphutt.com`
-  and `explainers.kphutt.com` are waited for but not smoke-tested here: the explorables
+  (`[live.smoke]` in `infra-apply.toml`). `explorables.kphutt.com` and
+  `explainables.kphutt.com` are waited for but not smoke-tested here: the explorables
   repository's deploy smoke-tests its origin, and each name has an uptime check. Needs `gcloud`.
 
 Exit codes: 0 done and clean, 1 usage or setup error, 2 a command failed, 3 the plan was refused, 4 applied but the
@@ -260,9 +260,8 @@ Every record in the kphutt.com zone, except the test name's and kphutt.com's own
 - `cloudflare_dns_record.services` (list `local.service_records`): `lodestar.kphutt.com`, a
   CNAME to `ghs.googlehosted.com` for the lodestar service, which runs in its own Google
   Cloud project. Its domain mapping and certificate are managed there. And
-  `explorables.kphutt.com`, `explainables.kphutt.com` and `explainers.kphutt.com`, the same
-  kind of CNAME, for this project's explorables service (`explorables.tf` holds their
-  mappings). In this list, the
+  `explorables.kphutt.com` and `explainables.kphutt.com`, the same kind of CNAME, for this
+  project's explorables service (`explorables.tf` holds their mappings). In this list, the
   guards below allow only CNAMEs to Google's mapping host, one label under the zone.
 - `cloudflare_dns_record.identity` (list `local.identity_records`): the Bluesky handle record,
   `_atproto.kphutt.com`, a TXT record whose value is `did=` and the DID of the account that
@@ -338,9 +337,8 @@ The guards:
 
 ## Explorables (`explorables.tf`, `explorables-repo.tf`)
 
-A second Cloud Run service, `explorables`, serves `explainers.kphutt.com` and
-`explainables.kphutt.com` (the oldest name, `explorables.kphutt.com`, 301s to
-`explainables.kphutt.com`), on its own origin
+A second Cloud Run service, `explorables`, serves `explainables.kphutt.com` (the old name,
+`explorables.kphutt.com`, 301s there), on its own origin
 so the site keeps `script-src 'none'` (`AGENTS.md`, "Explorables"). Its pages, gate,
 container, deploy and rollback are in their own repository, `kphutt/explorables`. Its
 infrastructure is here, in the same state as the zone. The service has the site's shape:
@@ -355,14 +353,10 @@ Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 onto it, a DNS-only CNAME and its own uptime check (all in `explorables.tf`, `dns.tf` and
 `uptime.tf`). The cloud ids keep the name `explorables`. The old name stays mapped.
 
-`explainers.kphutt.com` is a third name for the same service, added the same way: a third
-domain mapping onto it and a DNS-only CNAME (in `explorables.tf` and `dns.tf`). Its uptime
-check is added once the name serves a valid certificate. The other two names stay mapped.
-
 `--check-live` waits for every mapping, the new one included, and runs the live smoke tests
 only once all of them serve. Google issues the new name's certificate only after its CNAME
 resolves, which usually takes 15 to 60 minutes. So on the apply that creates it, an exit 5
-whose only `NOT` line is the name just added (now `explainers.kphutt.com`) means the certificate is still coming, not
+whose only `NOT` line is `explainables.kphutt.com` means the certificate is still coming, not
 that anything is wrong. Once it serves, run `python scripts/apply_infra.py --check-live 30`
 again: with nothing left to apply it only re-plans, then runs the live check and the smoke tests.
 (`--plan-only` stops before the live check.)
