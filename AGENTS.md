@@ -34,7 +34,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
 mise install                      # Install the pinned Hugo (once per machine/clone)
 mise exec -- hugo server -D       # Local dev server with drafts
 mise exec -- hugo                 # Build to /public
-python scripts/local_verify.py    # Run the CI build gate locally
+python scripts/local_verify.py    # Run the CI site checks locally (not run at push)
 python scripts/check_infra.py     # Check infra/ offline (fmt, validate, plan tests)
 python scripts/fix_lock_constraints.py  # After a provider bump: fix the lock's stale constraints lines
 python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, headers)
@@ -45,18 +45,44 @@ same gate run in two places: different Hugo versions render and minify different
 build on the wrong version is not the build CI checked.
 
 ## Local checks
-`.pre-commit-config.yaml` runs gitleaks at commit and the CI build gate at push. Install once
-per clone, or there is no local gate at all and nothing says so:
+This repo is public, so its full checks run on GitHub, and a push stays light.
+`.pre-commit-config.yaml` runs only the secret scan on its own: gitleaks on the staged change
+at commit, and at push on every commit on HEAD or any local branch that no remote-tracking ref
+has yet, merge commits included. Each takes about a second. The push scan fails closed: an
+unpushed secret on any local branch blocks every push, of any branch, until that branch no
+longer holds it. One exception: if git itself errors during the scan (a broken ref, an unborn
+HEAD), gitleaks reports no leaks and the push goes through. The commit-time scan and GitHub's
+secret scanning still apply. Install once
+per clone, or there is no local secret scan at all and nothing says so:
 
 ```bash
 python -m pre_commit install --hook-type pre-commit --hook-type pre-push
 ```
 
-The pre-push hook runs `scripts/local_verify.py`, which runs the workflow's site
-build commands verbatim and adds the preconditions CI gets from a fresh checkout:
-the pinned Hugo, and an empty output directory. `public/` is gitignored and Hugo does not purge
-files whose content is gone, so a working tree accumulates stale pages that fail the check
-locally and exist nowhere in CI.
+The slow checks sit at the `manual` stage and run only when asked. Each mirrors a job in
+`.github/workflows/hugo.yml`, and the required `build` check fails unless that job passed, so
+GitHub runs them on every pull request before it can merge:
+
+| Hook | What it runs | GitHub job |
+|---|---|---|
+| `local-verify` | `scripts/local_verify.py`: the site build, its check, the gate unit tests, the backlog check | `site` |
+| `check-infra` | `scripts/check_infra.py`: infra/ formatting, validity and plan tests | `infra` |
+| `cost-cutoff-tests` | the cost cutoff function's unit tests | `infra` |
+
+Run the full set by hand with:
+
+```bash
+python -m pre_commit run --hook-stage manual --all-files
+```
+
+`scripts/local_verify.py` runs the workflow's site build commands verbatim and adds the
+preconditions CI gets from a fresh checkout: the pinned Hugo, and an empty output directory.
+`public/` is gitignored and Hugo does not purge files whose content is gone, so a working tree
+accumulates stale pages that fail the check locally and exist nowhere in CI.
+
+`scripts/test_pre_commit_stages.py` pins which hook runs at which stage, and
+`scripts/test_merge_gate.py` pins that `build` fails unless `site`, `image` and `infra` all
+passed.
 
 ## Proving a change
 For Python lines a change touched, commit, then run this from inside this repo, where `<skills>` is a
