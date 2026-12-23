@@ -42,6 +42,9 @@ ON = {
     "log-remote-address": True,
     "log-x-real-ip": True,
     "log-forwarded-for": True,
+    "access-log-format": "%{status} %{uri}",
+    "log-trace-context": True,
+    "ipv6-only": True,
 }
 
 SITE = ("server/sws.toml", cb.SERVER_CONFIG, frozenset({"headers", "redirects"}))

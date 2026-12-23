@@ -14,8 +14,9 @@
 #
 # Why a beta: 2.x up to 2.44.2 never closes idle or stalled connections, so any client can
 # hold file descriptors until the server stops accepting connections (GHSA-2fch-9x9r-mxmv,
-# High). 3.0.0-beta.2 is the only release that fixes it. Move to 3.0.0 stable when it ships.
-FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.2@sha256:dd6db18272872154f1d287cc5b565626379339c34171263aa0a97b68c78f4ac3
+# High). 3.0.0-beta.2 was the first release to fix it. The pin is the newest 3.0.0 beta that
+# was at least 7 days old when it was chosen. Move to 3.0.0 stable when it ships.
+FROM ghcr.io/static-web-server/static-web-server:3.0.0-beta.5@sha256:d20935c5cb90f2bb9b9f0e0d76b75ce2bdbad2bf89b3910df0a4e94e1453399e
 
 COPY server/sws.toml /etc/sws.toml
 COPY public/ /public/

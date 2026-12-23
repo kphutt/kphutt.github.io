@@ -30,6 +30,8 @@ page404 = "404.html"
 # would send HSTS with includeSubDomains and preload, which this site deliberately does
 # not, and a weaker CSP. The built-in cache rules key on file extension alone, so a
 # favicon or og-image.png would be cached for a year even though their names never change.
+# Since 3.0.0-beta.3 the built-in HSTS header is sent only when the server itself does TLS,
+# and TLS ends at Google's front end here, so the rule below is the only HSTS this site sends.
 security-headers = false
 cache-control-headers = false
 
@@ -82,6 +84,12 @@ etag = false
 log-remote-address = false
 log-x-real-ip = false
 log-forwarded-for = false
+# Off by default. An access log line per request, in a format of placeholders.
+access-log-format = ""
+# Off by default. Writes a traceparent request header's trace ids into JSON log lines.
+log-trace-context = false
+# Off by default. It binds the :: host as IPv6 only, and host above is IPv4.
+ipv6-only = false
 # On, as by default. It adds charset=utf-8 to a text response that has none (robots.txt,
 # llms.txt), and reads only the response, not the request.
 text-charset = true
