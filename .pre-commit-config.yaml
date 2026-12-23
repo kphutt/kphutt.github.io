@@ -9,17 +9,26 @@
 #
 # Where checks run, and why this repo has these: ai-toolkit/docs/where-checks-run.md
 
-# Two stages, matching where each check earns its cost:
+# Public repo, so the full checks run on GitHub (the operator's rule: public repos use as much
+# GitHub as possible). Pushes stay light; a slow check here would only repeat CI.
 #
-#   pre-commit  gitleaks -- cheap, and a secret is worth catching before it exists in history.
-#   pre-push    the CI build gate -- the site builds in ~45ms, so running it before a push is
-#               free in practice, and a broken build never reaches GitHub.
+#   pre-commit  gitleaks on the staged change -- a secret is worth catching before it exists
+#               in history.
+#   pre-push    gitleaks again, on every local commit no remote-tracking ref has yet,
+#               merge commits included (`git log -m HEAD --branches --not --remotes`).
+#               About a second.
+#   manual      everything slow: the site build gate, the infra/ checks and the cost cutoff
+#               tests. Each mirrors a job in .github/workflows/hugo.yml, and the required
+#               `build` check fails unless those jobs pass, so GitHub runs them before any
+#               merge. Run them by hand with:
 #
-# The pre-push hook mirrors the `site` job in .github/workflows/hugo.yml
-# rather than reimplementing them: scripts/local_verify.py runs those jobs' commands verbatim. What it
-# adds is CI's preconditions -- the pinned Hugo from mise.toml, and a clean output directory,
-# because CI builds into a fresh checkout and a working tree does not. Both were real
-# failures; the script's docstring records them.
+#                   python -m pre_commit run --hook-stage manual --all-files
+#
+# The manual local-verify hook mirrors the `site` job rather than reimplementing it:
+# scripts/local_verify.py runs that job's commands verbatim. What it adds is CI's
+# preconditions -- the pinned Hugo from mise.toml, and a clean output directory, because CI
+# builds into a fresh checkout and a working tree does not. Both were real failures; the
+# script's docstring records them.
 
 repos:
   - repo: https://github.com/gitleaks/gitleaks
@@ -27,6 +36,23 @@ repos:
     hooks:
       - id: gitleaks
         stages: [pre-commit]
+      # The upstream hook scans only staged changes, which is nothing at push time, so this
+      # one scans every commit on HEAD or any local branch that no remote-tracking ref has,
+      # which covers pushing a branch that is not checked out. It fails closed: an unpushed
+      # secret on any local branch blocks every push until it is removed from that branch.
+      # always_run, because pre-commit skips a hook with no changed files, and a range that
+      # adds a secret and then deletes it has none while history still holds it. -m, because
+      # `git log -p` shows no diff for a merge commit without it, so a secret added in a
+      # merge would go unseen.
+      # One gap: if git itself errors (a broken ref, an unborn HEAD), gitleaks 8.30.1 reports
+      # no leaks and the scan passes. The commit-time scan above and GitHub's secret scanning
+      # still apply. A wrapper to close it would be new code for a rare case.
+      - id: gitleaks
+        alias: gitleaks-push
+        name: Detect hardcoded secrets in unpushed commits
+        entry: gitleaks git --redact --verbose "--log-opts=-m HEAD --branches --not --remotes"
+        always_run: true
+        stages: [pre-push]
 
   - repo: local
     hooks:
@@ -36,17 +62,17 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-        stages: [pre-push]
+        stages: [manual]
 
-      # infra/ offline checks, mirroring the `infra` job in the workflow. Only when a push
-      # touches infra/ or the pin, because initialising the providers takes a few seconds.
+      # infra/ offline checks, mirroring the `infra` job in the workflow. Only when the change
+      # touches infra/ or the pin. Initialising the providers takes minutes on Windows.
       - id: check-infra
         name: check infra/ offline (mirrors the CI infra job)
         entry: python scripts/check_infra.py
         language: system
         pass_filenames: false
         files: ^(infra/|mise\.toml$|scripts/(check_infra|move_live_tag)\.py$|\.github/workflows/)
-        stages: [pre-push]
+        stages: [manual]
 
       # The cost cutoff function's unit tests (standard library only, no network), mirroring
       # the step of the same name in the workflow's `infra` job.
@@ -56,4 +82,4 @@ repos:
         language: system
         pass_filenames: false
         files: ^infra/
-        stages: [pre-push]
+        stages: [manual]
