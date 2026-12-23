@@ -9,7 +9,7 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-17
+Next ID: KP-21
 
 ## Needs the maintainer
 
@@ -39,12 +39,16 @@ Next ID: KP-17
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
+| KP-17 | Move the server image to the newest static-web-server beta | agent | `Dockerfile` pins static-web-server 3.0.0-beta.2, and upstream has released later betas with breaking changes and new settings. This image answers every request to the site, so it should not sit on an old pre-release. | Start from `Dockerfile` and upstream's [release notes](https://github.com/static-web-server/static-web-server/releases), reading each release after the pinned one for breaking changes | `Dockerfile` pins, by digest, the newest static-web-server 3.0.0 release that was at least 7 days old when the PR opened; the `image` job passes; and every feature switch those releases add is off in `server/sws.toml` and named in `SERVER_FEATURES_OFF` in `scripts/check_build.py` |
+| KP-18 | Keep the two Hugo pins from drifting apart | agent | `mise.toml` and `HUGO_VERSION` in `.github/workflows/hugo.yml` each pin Hugo, and three files say they must match, but nothing checks it. If one moves alone, the local check grades a build GitHub never makes. | Start from the `infra` job in `.github/workflows/hugo.yml`, which already reads its OpenTofu version from `mise.toml` | Changing `hugo-extended` in `mise.toml` alone either changes the Hugo the `site` job installs or fails a test in `scripts/` |
+| KP-19 | Test the smoke test's failure cases | agent | `scripts/smoke.py` decides whether a new revision gets traffic, and no test in `scripts/` runs it. It only ever runs against a healthy server, so nothing shows it fails on a bad one. | Start from `scripts/smoke.py`; if `main()` needs splitting to be tested, keep its checks and messages the same | `python -m unittest discover -s scripts -p "test_*.py"` includes tests that run the smoke checks against a local stub server and see them fail for a missing security header, a sitemap page that answers 404, a stylesheet linked by an absolute URL and a wrong `/posts` redirect |
 
 ## Needs definition
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
 | KP-10 | Pick a personal symbol for the favicon | maintainer | The maintainer wants a personal symbol in place of the favicon that `scripts/make_favicons.py` generates. No symbol has been picked, so nothing can be drawn yet. | Missing: one to three symbol ideas for an agent to draw as favicon options | A merged change to `kphutt.github.io-notes.md` § Decisions |
+| KP-20 | Report new releases of the pinned tools | agent | Hugo and OpenTofu are pinned in `mise.toml`, which no entry in `.github/dependabot.yml` reads, and the `docker` entry has opened no pull request for the server image since it was added. A pin that is merely old raises no error, so all three fell behind with nothing saying so. | Missing: why the `docker` entry opens nothing (its update log is under Insights, Dependency graph, Dependabot), and a pick between the ways to report a new Hugo or OpenTofu release, written as a Decision line with its source | A merged change to `kphutt.github.io-notes.md` § Decisions |
 
 ## How this file works
 
