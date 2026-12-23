@@ -143,7 +143,10 @@ def main() -> int:
     # so: a renamed key is only warned about, and the server falls back to its default.
     if "ETag" in home_headers:
         failures.append("/: has an ETag header, so etag = false did not take effect")
-    check("/health", status=404)
+    # Since static-web-server 3.0.0-beta.3, health = true serves /livez and /readyz; /health
+    # no longer exists, so it answers 404 whether the switch is on or off.
+    check("/livez", status=404)
+    check("/readyz", status=404)
     check("/metrics", status=404)
 
     # Every page the sitemap promises must still be where it was.

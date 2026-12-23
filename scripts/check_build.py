@@ -411,6 +411,9 @@ SERVER_FEATURES_OFF = {
     "log-remote-address": False,
     "log-x-real-ip": False,
     "log-forwarded-for": False,
+    "access-log-format": "",
+    "log-trace-context": False,
+    "ipv6-only": False,
 }
 
 # Every other [general] key a config may hold. A key in neither list fails: v3 ignores a
