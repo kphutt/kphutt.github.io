@@ -7,17 +7,21 @@ smoke test and the infra checks all pass, on every pull request, whatever it tou
 """
 
 import re
+import textwrap
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 GATED = ["site", "image", "infra"]
 
-# The steps that are the checks the manual pre-commit hooks mirror, by job.
+# The steps that are the checks the manual pre-commit hooks mirror, by job, each with its
+# whole `run:` command. A whole-command match is what stops `|| true` slipping in.
 CHECK_STEPS = {
     "site": {
-        "Build with Hugo": "hugo \\",
-        "Check the built site": "python3 scripts/check_build.py public",
+        "Build with Hugo": "hugo \\\n  --gc \\\n  --minify",
+        # The pipe hides check_build's exit status unless the shell runs with pipefail,
+        # which the workflow-wide `shell: bash` default gives it.
+        "Check the built site": 'python3 scripts/check_build.py public | tee "${{ runner.temp }}/check.txt"',
         "Run the gate unit tests": 'python3 -m unittest discover -s scripts -p "test_*.py"',
         "Check the backlog files": "python3 scripts/check_backlog.py kphutt.github.io KP",
     },
@@ -41,6 +45,17 @@ def jobs(text):
 def job_keys(job):
     """The job-level lines (four spaces in), where a job-wide `if:` or `needs:` sits."""
     return "\n".join(re.findall(r"(?m)^    \S.*$", job))
+
+
+def run_command(block):
+    """A step's whole `run:` command: the one-line value, or the dedented `|` block."""
+    match = re.search(r"(?m)^(\s+)run: (.*)$", block)
+    assert match, "step has no run:"
+    indent, value = match.groups()
+    if value != "|":
+        return value
+    body = re.match(rf"((?:{indent}  .*\n|\s*\n)*)", block[match.end() + 1:]).group(1)
+    return textwrap.dedent(body).strip()
 
 
 def step(job, name):
@@ -87,8 +102,14 @@ class MergeGate(unittest.TestCase):
         for job_name, steps in CHECK_STEPS.items():
             for name, command in steps.items():
                 block = step(self.jobs[job_name], name)
-                self.assertIn(command, block, name)
+                self.assertEqual(run_command(block), command, name)
+                self.assertNotRegex(block, r"(?m)^\s*shell:", f"{name} must use the default shell")
                 self.assertNotRegex(block, r"(?m)^\s*if:", f"{name} must not be conditional")
+
+    def test_steps_run_in_bash_with_pipefail(self):
+        # GitHub's `shell: bash` runs `bash -e -o pipefail`. Without the default, steps run
+        # as `bash -e`, and `check_build.py public | tee ...` returns tee's status.
+        self.assertIn("\ndefaults:\n  run:\n    shell: bash\n", self.text)
 
     def test_the_deploy_needs_the_same_checks(self):
         self.assertIn(f"needs: [{', '.join(GATED)}]", job_keys(self.jobs["cloud-run"]))

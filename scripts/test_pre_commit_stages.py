@@ -28,7 +28,9 @@ MANUAL_ENTRIES = {
     "cost-cutoff-tests": "python -m unittest discover -s infra/cost-cutoff",
 }
 
-PUSH_SCAN_ENTRY = 'gitleaks git --redact --verbose "--log-opts=HEAD --not --remotes"'
+# Every unpushed commit on HEAD or any local branch, so pushing a branch that is not checked
+# out is covered too.
+PUSH_SCAN_ENTRY = 'gitleaks git --redact --verbose "--log-opts=HEAD --branches --not --remotes"'
 
 
 def hooks(config):
@@ -89,6 +91,11 @@ class PreCommitStages(unittest.TestCase):
     def test_push_scan_covers_the_commits_being_pushed(self):
         # The upstream hook scans staged changes only, which is nothing at push time.
         self.assertEqual(self.hooks["gitleaks-push"]["entry"], PUSH_SCAN_ENTRY)
+
+    def test_push_scan_runs_when_no_file_changed(self):
+        # pre-commit skips a hook with no changed files. A pushed range that adds a secret
+        # and then deletes it changes no file, and history still holds the secret.
+        self.assertEqual(self.hooks["gitleaks-push"].get("always_run"), "true")
 
 
 if __name__ == "__main__":
