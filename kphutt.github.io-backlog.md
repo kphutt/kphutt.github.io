@@ -18,7 +18,7 @@ Next ID: KP-17
 - KP-11: say whether your yes to the explainers alerts covers updating the two existing alert policies
 - KP-12: write one plain sentence naming the kind of identity work for the home page
 - KP-13: say yes, edit or no to the held home-page essay and posts-page intro edits
-- KP-14: run `python scripts/apply_infra.py` so the lodestar and explainers record ids can be read from the live zone
+- KP-14: run `python scripts/apply_infra.py` so the lodestar, explainers and Bluesky handle record ids can be read from the live zone
 
 ## In progress
 
@@ -34,7 +34,7 @@ Next ID: KP-17
 | KP-11 | Add the explainers.kphutt.com uptime check and alerts | maintainer | The change is ready on a local branch and not pushed. It adds one uptime check and updates the two existing alert policies (site down, certificate expiring) in place to include it, bringing all five hostnames to about 44,640 checks a month, under 5% of the [1,000,000 free monthly checks](https://cloud.google.com/stackdriver/pricing). | Waiting on: the maintainer to say whether their yes to the alerts covers updating the two existing policies. Recommendation: yes, because the policies change only to include the new check, nothing is destroyed, and it costs nothing | `explainers.kphutt.com` has an uptime check that both alert policies include, and the plan shows 0 to destroy | 2026-12-22 |
 | KP-12 | Reword "consulted on human identity systems" on the home page | maintainer | The suggested replacement changes what the phrase means, and no source in the repo shows what the work was. | Waiting on: the maintainer's own wording. Recommendation: write one plain sentence naming the kind of work | `content/_index.md` carries the maintainer's sentence in place of the phrase | 2026-12-22 |
 | KP-13 | Decide on the held home-page and posts-page edits | maintainer | Edits that tighten the wording of the home-page essay and the posts-page intro are drafted and held locally. No essay or prose edit goes out without the maintainer's yes, so the draft is not published, even as a draft PR. | Waiting on: the maintainer's yes, edit or no. Recommendation: say yes or edit after reading the draft | The maintainer has answered, and a merged PR carries the edits they approved, or the row is dropped on a no | 2026-12-22 |
-| KP-14 | Fill in the Cloudflare record ids for lodestar and explainers | maintainer | In `infra/dns.tf`, `service_records` has `id = null` for both `lodestar` and `explainers`. One live read of the zone gives both ids, so a fresh state adopts the records instead of making copies. | Waiting on: the maintainer to run `python scripts/apply_infra.py` (it needs 1Password), then an agent writes the id in | `infra/dns.tf` holds both records' real ids and the re-plan is clean | 2026-12-22 |
+| KP-14 | Fill in the Cloudflare record ids for lodestar, explainers and the Bluesky handle | maintainer | In `infra/dns.tf`, `id` is `null` for `lodestar` and `explainers` in `service_records` and for `atproto` in `identity_records`. One live read of the zone gives all three ids, so a fresh state adopts the records instead of making copies. | Waiting on: the maintainer to run `python scripts/apply_infra.py` (it needs 1Password), then an agent writes the ids in | `infra/dns.tf` holds all three records' real ids and the re-plan is clean | 2026-12-22 |
 
 ## Ready to build
 
