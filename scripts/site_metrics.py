@@ -68,7 +68,8 @@ def dead_anchors(root: Path, base: str) -> list:
     for path, page in pages.items():
         for href in page.links:
             ref, _, fragment = href.partition("#")
-            fragment = unquote(fragment)
+            # Browsers drop a text directive (#id:~:text=...) before they look for the id.
+            fragment = unquote(fragment.partition(":~:")[0])
             # An empty fragment and "top" both mean the top of the page, with or without an id.
             if not fragment or fragment.lower() == "top":
                 continue

@@ -91,5 +91,6 @@ Revisit when a page shows an image or the first-load bytes pass 10,000.
   Shortening the window means more checks, which is a cost question for the maintainer,
   and nothing else would change on this number.
 - **Files that differ between two builds of one commit.** One: `.well-known/security.txt`,
-  whose Expires line comes from the build time. Nothing compares two builds today, so the
-  number would decide nothing.
+  whose Expires line comes from the build time. The pull request report
+  (`scripts/compare_builds.py`) lists it as changed, but that report never fails a build, so
+  the number would decide nothing.

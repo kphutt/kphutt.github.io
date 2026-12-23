@@ -85,6 +85,11 @@ class DeadAnchors(Site):
         self.write("index.html", '<h2 id="caf\u00e9">x</h2><a href="#caf%C3%A9">x</a><a href="#caf%C3%A8">x</a>')
         self.assertEqual(self.dead(), ["index.html: #caf%C3%A8"])
 
+    def test_a_text_directive_is_dropped_before_the_id_is_looked_up(self):
+        self.write("index.html", '<h2 id=a>x</h2><a href="/#:~:text=Hugo">x</a>'
+                   '<a href="/#a:~:text=Hugo">x</a><a href="/#gone:~:text=Hugo">x</a>')
+        self.assertEqual(self.dead(), ["index.html: /#gone:~:text=Hugo"])
+
     def test_an_old_style_named_anchor_counts(self):
         self.write("index.html", "<a name=old></a><a href=#old>x</a>")
         self.assertEqual(self.dead(), [])
