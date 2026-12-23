@@ -20,8 +20,8 @@
 # hugo-extended, not hugo: the CI job installs hugo_extended, and the theme's SCSS
 # needs it.
 #
-# Keep this version and HUGO_VERSION in .github/workflows/hugo.yml in lockstep. They are
-# the same gate run in two places; if they disagree, the local half is worthless.
+# The `site` job in .github/workflows/hugo.yml reads this version from here, so the local
+# gate and CI install the same Hugo. Change it in this file only.
 
 [tools]
 hugo-extended = "0.169.0"
