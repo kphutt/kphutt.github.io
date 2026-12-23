@@ -29,6 +29,20 @@ CHECK_STEPS = {
         "Check infra": "python3 scripts/check_infra.py",
         "Cost cutoff function unit tests": "python3 -m unittest discover -s infra/cost-cutoff",
     },
+    "image": {
+        "Run it and smoke-test it": (
+            "docker run -d --name site -p 8080:8080 --read-only site:candidate\n"
+            "python3 scripts/smoke.py --local http://127.0.0.1:8080"
+        ),
+    },
+    # The required check itself: an `|| true` here and nothing can ever block a merge.
+    "build": {
+        "All checks passed": (
+            'echo "site, image, infra: $RESULTS"\n'
+            "python3 -c 'import os,sys; r=os.environ[\"RESULTS\"].split(); "
+            'sys.exit(0 if r == [\"success\"]*3 else \"a required check did not pass\")\''
+        ),
+    },
 }
 
 
@@ -110,6 +124,9 @@ class MergeGate(unittest.TestCase):
         # GitHub's `shell: bash` runs `bash -e -o pipefail`. Without the default, steps run
         # as `bash -e`, and `check_build.py public | tee ...` returns tee's status.
         self.assertIn("\ndefaults:\n  run:\n    shell: bash\n", self.text)
+        # A job's own `defaults:` overrides that one, e.g. `shell: bash -e {0}` drops pipefail.
+        for name in [*GATED, "build"]:
+            self.assertNotRegex(job_keys(self.jobs[name]), r"(?m)^    defaults:", name)
 
     def test_the_deploy_needs_the_same_checks(self):
         self.assertIn(f"needs: [{', '.join(GATED)}]", job_keys(self.jobs["cloud-run"]))

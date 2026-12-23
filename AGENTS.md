@@ -48,8 +48,11 @@ build on the wrong version is not the build CI checked.
 This repo is public, so its full checks run on GitHub, and a push stays light.
 `.pre-commit-config.yaml` runs only the secret scan on its own: gitleaks on the staged change
 at commit, and at push on every commit on HEAD or any local branch that no remote-tracking ref
-has yet. Each takes about a second. The push scan fails closed: an unpushed secret on any local
-branch blocks every push, of any branch, until that branch no longer holds it. Install once
+has yet, merge commits included. Each takes about a second. The push scan fails closed: an
+unpushed secret on any local branch blocks every push, of any branch, until that branch no
+longer holds it. One exception: if git itself errors during the scan (a broken ref, an unborn
+HEAD), gitleaks reports no leaks and the push goes through. The commit-time scan and GitHub's
+secret scanning still apply. Install once
 per clone, or there is no local secret scan at all and nothing says so:
 
 ```bash

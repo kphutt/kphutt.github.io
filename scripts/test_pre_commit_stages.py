@@ -29,8 +29,8 @@ MANUAL_ENTRIES = {
 }
 
 # Every unpushed commit on HEAD or any local branch, so pushing a branch that is not checked
-# out is covered too.
-PUSH_SCAN_ENTRY = 'gitleaks git --redact --verbose "--log-opts=HEAD --branches --not --remotes"'
+# out is covered too. -m gives merge commits a diff, or a secret added in one goes unseen.
+PUSH_SCAN_ENTRY = 'gitleaks git --redact --verbose "--log-opts=-m HEAD --branches --not --remotes"'
 
 
 def hooks(config):
