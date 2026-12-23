@@ -35,6 +35,7 @@ mise install                      # Install the pinned Hugo (once per machine/cl
 mise exec -- hugo server -D       # Local dev server with drafts
 mise exec -- hugo                 # Build to /public
 python scripts/local_verify.py    # Run the CI site checks locally (not run at push)
+python scripts/site_metrics.py public  # Measure a build: dead anchors, first-load bytes (docs/metrics.md)
 python scripts/check_infra.py     # Check infra/ offline (fmt, validate, plan tests)
 python scripts/fix_lock_constraints.py  # After a provider bump: fix the lock's stale constraints lines
 python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, headers)
@@ -65,7 +66,7 @@ GitHub runs them on every pull request before it can merge:
 
 | Hook | What it runs | GitHub job |
 |---|---|---|
-| `local-verify` | `scripts/local_verify.py`: the site build, its check, the gate unit tests, the backlog check | `site` |
+| `local-verify` | `scripts/local_verify.py`: the site build, its check, its two metrics, the gate unit tests, the backlog check | `site` |
 | `check-infra` | `scripts/check_infra.py`: infra/ formatting, validity and plan tests | `infra` |
 | `cost-cutoff-tests` | the cost cutoff function's unit tests | `infra` |
 

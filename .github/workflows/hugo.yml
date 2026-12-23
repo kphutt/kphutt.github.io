@@ -92,6 +92,12 @@ jobs:
       - name: Check the built site
         run: python3 scripts/check_build.py public | tee "${{ runner.temp }}/check.txt"
 
+      # Two numbers with pass marks (docs/metrics.md): links to a heading id that no longer
+      # exists, and the bytes a first visit downloads. scripts/local_verify.py runs the same
+      # command when run by hand.
+      - name: Measure the built site
+        run: python3 scripts/site_metrics.py public
+
       # The gate's own tests (the header floor, the feature-off list, the infra checks).
       # scripts/local_verify.py runs the same command when run by hand; only this step is
       # sure to run, so a change cannot reach main with these tests never having run.

@@ -3,11 +3,12 @@
 
 A manual-stage pre-commit hook (.pre-commit-config.yaml), so it runs when asked, not at
 push; the `site` job runs the same checks on GitHub before any merge. The point is
-that this file adds no checks of its own -- it runs the two build commands from the `site`
+that this file adds no checks of its own -- it runs the build commands from the `site`
 job in .github/workflows/hugo.yml verbatim:
 
     hugo --gc --minify
     python3 scripts/check_build.py public
+    python3 scripts/site_metrics.py public
 
 and the unit tests:
 
@@ -117,6 +118,7 @@ def main() -> int:
 
     run([*hugo, "--gc", "--minify"], "hugo build failed")
     run([sys.executable, "scripts/check_build.py", "public"], "build check failed")
+    run([sys.executable, "scripts/site_metrics.py", "public"], "site metrics failed")
 
     run([sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"], "gate unit tests failed")
     run([sys.executable, "scripts/check_backlog.py", "kphutt.github.io", "KP"], "backlog check failed")
