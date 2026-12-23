@@ -1,0 +1,58 @@
+name: mutation
+
+# Runs the repo's mutation command (AGENTS.md, "Proving a change") on GitHub's runner. Start it
+# by hand on a branch whose changes are all pushed:
+#
+#     gh workflow run mutation.yml --ref <branch> -f file=scripts/NAME.py
+#
+# It mutates only the lines the branch changed since it left main, and fails when a mutant
+# survives. It is not a required check.
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Changed Python file to mutate, from the repo's root"
+        required: true
+        type: string
+
+# Read only. The job runs the branch's code, so it gets no secret and no write access.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.file }}
+  cancel-in-progress: true
+
+jobs:
+  mutate:
+    runs-on: ubuntu-24.04
+    # Longer than the command's own --timeout of 600 seconds, so it stops first and prints its counts.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, because the command compares the branch with origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The mutation tool, at the commit AGENTS.md names.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kphutt/skills
+          ref: 1540acfa97578db986e040d17b39fff9eb53daf6
+          path: skills-checkout
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install uv (pinned, with hashes)
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/ci-requirements.txt
+
+      - name: Mutate the changed lines
+        env:
+          FILE: ${{ inputs.file }}
+        run: python skills-checkout/scripts/mutation/mutate.py "$FILE" --base origin/main --timeout 600

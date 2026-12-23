@@ -104,3 +104,16 @@ updates:
       prefix: "chore(infra)"
     labels:
       - dependencies
+
+  # uv, pinned with hashes in .github/ci-requirements.txt for the manual mutation workflow.
+  # Same 7-day release-age delay as the others.
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(ci)"
+    labels:
+      - dependencies
