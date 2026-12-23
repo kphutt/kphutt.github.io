@@ -41,8 +41,9 @@ python scripts/fix_lock_constraints.py  # After a provider bump: fix the lock's 
 python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, headers)
 ```
 
-Hugo is pinned in `mise.toml` and must match `HUGO_VERSION` in the workflow. They are the
-same gate run in two places: different Hugo versions render and minify differently, so a local
+Hugo is pinned in `mise.toml` only; the workflow's `site` job reads the version from there
+(`scripts/test_hugo_pin.py` pins that). The local check and the `site` job are the same gate run
+in two places: different Hugo versions render and minify differently, so a local
 build on the wrong version is not the build CI checked.
 
 ## Local checks
