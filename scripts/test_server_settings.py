@@ -178,5 +178,20 @@ class Wired(unittest.TestCase):
         self.assertTrue(any([getattr(a, "id", None) for a in c.args] == ["failures"] for c in calls), "main does not run it")
 
 
+    def test_the_smoke_test_probes_the_health_paths_the_server_serves(self):
+        # health = true serves /livez and /readyz on the pinned server. The smoke test must ask
+        # for both and expect 404, or a health switch that did not take effect goes unseen.
+        import smoke
+        tree = ast.parse(Path(smoke.__file__).read_text(encoding="utf-8"))
+        main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+        probed = set()
+        for n in ast.walk(main):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check" and n.args:
+                status = {k.arg: getattr(k.value, "value", None) for k in n.keywords}.get("status")
+                if isinstance(n.args[0], ast.Constant) and status == 404:
+                    probed.add(n.args[0].value)
+        self.assertLessEqual({"/livez", "/readyz", "/metrics"}, probed, probed)
+        self.assertNotIn("/health", probed)
+
 if __name__ == "__main__":
     unittest.main()
