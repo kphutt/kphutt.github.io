@@ -133,7 +133,8 @@ ignoreFiles = ['[\\/]content[\\/]LICENSE$']
   # visitor who came to see the work had to scroll past all of it to find out it exists.
   # This puts it one click away from every page. The fragment is the id Hugo generates
   # from the "What I've Been Building" heading in content/_index.md: rename that heading
-  # and this link lands at the top of the page instead.
+  # and this link lands at the top of the page instead. scripts/check_build.py does not
+  # check fragments, so the build still passes: change this url in the same commit.
   [[menu.main]]
     identifier = "projects"
     name = "Projects"
