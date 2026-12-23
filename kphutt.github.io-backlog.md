@@ -25,7 +25,7 @@ Next ID: KP-17
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-16 | Metrics that drive decisions | maintainer | [#122](https://github.com/kphutt/kphutt.github.io/pull/122) gates every build on two numbers, dead anchors and first-load bytes, with their baselines and the decision they made in `docs/metrics.md`. Its review is answered, and the mutation check on `scripts/site_metrics.py` is the last proof before merge. | Waiting on: the maintainer's yes to run that mutation check on this machine, since it is CPU work; then the agent runs it on the changed lines and merges | The numbers are recorded with their baselines, and one real decision has been made with them |
+| KP-16 | Metrics that drive decisions | maintainer | [#122](https://github.com/kphutt/kphutt.github.io/pull/122) gates every build on two numbers, dead anchors and first-load bytes, with their baselines and the decision they made in `docs/metrics.md`. Its review findings are fixed, and a mutation check on `scripts/site_metrics.py` is the last proof before merge. | Waiting on: the maintainer's yes to run that mutation check on their own machine, since it is CPU work, unless a workflow that runs it on GitHub merges first; then the agent runs it on the changed lines, gets a final review and merges | The numbers are recorded with their baselines, and one real decision has been made with them |
 
 ## Blocked
 
