@@ -39,10 +39,13 @@ I kept getting a flat list of findings from AI review passes where "the thesis i
 
 | Project | What it is |
 |---|---|
-| [purnell-maneuver](https://github.com/kphutt/purnell-maneuver) | A lab that tests access controls for AI agents and what they report when refused |
+| [purnell-maneuver](https://github.com/kphutt/purnell-maneuver) | A lab that checks an AI agent's own account of what it did against logs kept outside its sandbox |
 | [Explainers](https://explainers.kphutt.com/) | Interactive explainers you can play with, starting with a backup-power storm test |
 | [gdmutant](https://github.com/kphutt/gdmutant) | Mutation testing for GDScript and Godot: find the bugs your green tests would miss |
-| [Prompt Lenses](https://github.com/kphutt/prompt-lenses) | Research and a template for review prompts that each read from one point of view. No lenses are built yet |
+| [bulwark](https://github.com/kphutt/bulwark) | A framework for AI agents that play games, starting with Mindustry |
+| [Prompt Lenses](https://github.com/kphutt/prompt-lenses) | Research and a template for review prompts that each read from one point of view. The lenses so far are drafts |
+| [skills](https://github.com/kphutt/skills) | Plain-text kits that guide AI tools in writing READMEs, release notes and review comments, and in auditing finished work |
+| [super-element](https://github.com/kphutt/super-element) | A 1978 doctoral thesis on earthquake analysis of precast-panel buildings, converted from scans into searchable text |
 | [Identity Lab](https://github.com/kphutt/identity-lab) | Learn identity protocols by running them, not reading about them |
 | [Text Adventure](https://github.com/kphutt/text-adventure-v2) | A dungeon crawler in Go, because not everything has to be serious |
 
