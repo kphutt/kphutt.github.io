@@ -44,7 +44,7 @@ GitHub Actions (on merge to main, keyless via Workload Identity Federation)
   Registry, the Cloud Run service (min instances 0), the deployer service account, the
   Workload Identity pool bound to this repository's `main` branch only, a billing budget
   with alerts, and a log exclusion.
-- **Deploy:** on merge to `main`, like the Pages workflow today. A static site rebuilt from
+- **Deploy:** on merge to `main`, like the Pages workflow did (its deploy job is now removed). A static site rebuilt from
   reviewed `main` does not need a human button. Blue-green: candidate at 0%, smoke, promote.
   A separate rollback workflow points traffic back at a named revision. The deploy workflow
   also accepts `workflow_dispatch`, which is the hook a future scheduled rebuild will use.
@@ -58,7 +58,7 @@ Set in `server/sws.toml` for every response, including the 404 page:
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` |
+| `Content-Security-Policy` | `default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; connect-src https://kphutt.com/robots.txt; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'` |
 | `Strict-Transport-Security` | `max-age=63072000` (no `includeSubDomains`, no `preload`: both are hard to undo, and other subdomains will exist) |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
@@ -68,7 +68,8 @@ Set in `server/sws.toml` for every response, including the 404 page:
 | `Cache-Control` | one year + `immutable` for the fingerprinted stylesheet; five minutes for HTML, feeds and text; one day for other static files |
 
 The CSP starts from `default-src 'none'` and allows only what the built site loads: its own
-stylesheet and its own images. Today's in-page policy is the floor, and this one is stricter
+stylesheet and its own images, plus one fetch of `robots.txt`: Lighthouse and Chrome DevTools
+request it from inside the page, so the page's `connect-src` has to allow it. Today's in-page policy is the floor, and this one is stricter
 on every directive. There is no `'unsafe-inline'` and there are no hashes, because there is
 no inline code left to allow.
 
