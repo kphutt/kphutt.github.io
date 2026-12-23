@@ -42,7 +42,8 @@ python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, hea
 ```
 
 Hugo is pinned in `mise.toml` only; the workflow's `site` job reads the version from there
-(`scripts/test_hugo_pin.py` pins that). It is the same gate run in two places: different Hugo versions render and minify differently, so a local
+(`scripts/test_hugo_pin.py` pins that). The local check and the `site` job are the same gate run
+in two places: different Hugo versions render and minify differently, so a local
 build on the wrong version is not the build CI checked.
 
 ## Local checks
