@@ -44,8 +44,8 @@ GitHub Actions (on merge to main, keyless via Workload Identity Federation)
   Registry, the Cloud Run service (min instances 0), the deployer service account, the
   Workload Identity pool bound to this repository's `main` branch only, a billing budget
   with alerts, and a log exclusion.
-- **Deploy:** on merge to `main`, like the Pages workflow did (its deploy job is now removed). A static site rebuilt from
-  reviewed `main` does not need a human button. Blue-green: candidate at 0%, smoke, promote.
+- **Deploy:** on merge to `main`, like the Pages workflow did (its deploy job is now
+  removed). A static site rebuilt from reviewed `main` does not need a human button. Blue-green: candidate at 0%, smoke, promote.
   A separate rollback workflow points traffic back at a named revision. The deploy workflow
   also accepts `workflow_dispatch`, which is the hook a future scheduled rebuild will use.
 - **Domain:** a Cloud Run domain mapping, DNS only (option A), proven on a test subdomain
@@ -69,8 +69,8 @@ Set in `server/sws.toml` for every response, including the 404 page:
 
 The CSP starts from `default-src 'none'` and allows only what the built site loads: its own
 stylesheet and its own images, plus one fetch of `robots.txt`: Lighthouse and Chrome DevTools
-request it from inside the page, so the page's `connect-src` has to allow it. Today's in-page policy is the floor, and this one is stricter
-on every directive. There is no `'unsafe-inline'` and there are no hashes, because there is
+request it from inside the page, so the page's `connect-src` has to allow it. Today's in-page
+policy is the floor, and this one is stricter on every directive. There is no `'unsafe-inline'` and there are no hashes, because there is
 no inline code left to allow.
 
 `scripts/check_build.py` stays the gate, and gains a check against the header policy: the
