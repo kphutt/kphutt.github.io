@@ -19,12 +19,13 @@ Next ID: KP-17
 - KP-12: write one plain sentence naming the kind of identity work for the home page
 - KP-13: say yes, edit or no to the held home-page essay and posts-page intro edits
 - KP-14: run `python scripts/apply_infra.py` so the lodestar, explainers and Bluesky handle record ids can be read from the live zone
+- KP-16: say yes to the mutation check on `scripts/site_metrics.py` in #122
 
 ## In progress
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| | Nothing in progress | | | | |
+| KP-16 | Metrics that drive decisions | maintainer | [#122](https://github.com/kphutt/kphutt.github.io/pull/122) gates every build on two numbers, dead anchors and first-load bytes, with their baselines and the decision they made in `docs/metrics.md`. Its review findings are fixed, and a mutation check on `scripts/site_metrics.py` is the last proof before merge. | Waiting on: the maintainer's yes to run that mutation check on their own machine, since it is CPU work, unless a workflow that runs it on GitHub merges first; then the agent runs it on the changed lines, gets a final review and merges | The numbers are recorded with their baselines, and one real decision has been made with them |
 
 ## Blocked
 
@@ -40,8 +41,6 @@ Next ID: KP-17
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-15 | Project table matches the profile | agent | The project table in `content/_index.md` should list the same public projects as the [GitHub profile README](https://github.com/kphutt/kphutt), and the purnell-maneuver line should match its GitHub description. | Start from `content/_index.md` and the profile README, and change only table rows | The two lists match, checked against the profile README at merge time, and the purnell-maneuver line matches its GitHub description |
-| KP-16 | Metrics that drive decisions | agent | Find one to three numbers that help this site make decisions, verify its own work and test itself. Each has a question, a way to measure it, a pass mark, the decision it changes, where the data comes from, today's value, and the result that would change the decision; drop any that would change nothing. | Start from `scripts/local_verify.py` and the data the repo already has, then outside evidence cited by URL. Use the top model tier to work out the metrics; running the finished checks needs no special model. Each number comes from one committed command, shown to catch a known-bad case. Anything paid, any visitor tracking, or anything visitors would see goes to the maintainer first. Ideas: page speed and accessibility scores, broken links, how long a bad deploy stays live before a check catches it | The numbers are recorded with their baselines, and one real decision has been made with them |
 
 ## Needs definition
 
