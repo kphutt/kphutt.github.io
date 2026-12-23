@@ -51,6 +51,14 @@ class MutationWorkflow(unittest.TestCase):
         reqs = (REPO / ".github" / "ci-requirements.txt").read_text(encoding="utf8")
         self.assertRegex(reqs, r"(?m)^uv==\d+\.\d+\.\d+ \\\n    --hash=sha256:[0-9a-f]{64}")
 
+    def test_dependabot_watches_the_uv_pin(self):
+        config = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf8")
+        entries = re.findall(r"(?ms)^  - package-ecosystem: pip\n.*?(?=^  - |\Z)", config)
+        self.assertEqual(len(entries), 1)
+        self.assertRegex(entries[0], r"(?m)^    directory: /\.github$")
+        self.assertRegex(entries[0], r"(?m)^    schedule:\n      interval: weekly$")
+        self.assertRegex(entries[0], r"(?m)^    cooldown:\n      default-days: 7$")
+
 
 if __name__ == "__main__":
     unittest.main()
