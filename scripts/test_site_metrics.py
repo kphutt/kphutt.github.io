@@ -12,7 +12,9 @@ import contextlib
 import gzip
 import io
 import os
+import random
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -98,6 +100,15 @@ class DeadAnchors(Site):
         self.write("index.html", '<a href="https://example.com/#x">x</a><a href="/gone/#x">x</a>')
         self.assertEqual(self.dead(), [])
 
+    def test_a_link_that_is_skipped_does_not_end_the_check_of_its_page(self):
+        self.write("index.html", '<a href="https://example.com/#x">x</a><a href="/gone/#x">x</a>'
+                   '<a href="#dead">x</a>')
+        self.assertEqual(self.dead(), ["index.html: #dead"])
+
+    def test_bytes_that_are_not_utf8_do_not_stop_the_parse(self):
+        self.write("index.html", b"<h2 id=a>\xff\xfe</h2><a href=#a>x</a><a href=#b>x</a>")
+        self.assertEqual(self.dead(), ["index.html: #b"])
+
     def test_a_fragment_on_a_file_that_is_not_a_page_is_not_counted(self):
         self.write("index.html", '<a href="/feed.xml#x">x</a>')
         self.write("feed.xml", "<rss/>")
@@ -122,6 +133,14 @@ class FirstLoad(Site):
             "a.css": len(gzip.compress(self.CSS, 9, mtime=0)),
         })
 
+    def test_the_size_is_gzip_at_level_9(self):
+        rng = random.Random(1)
+        words = ["alpha", "beta", "gamma", "delta", "eps", "zeta", "eta", "theta"]
+        body = " ".join(rng.choice(words) + str(rng.randint(0, 50)) for _ in range(3000)).encode()
+        self.assertNotEqual(len(gzip.compress(body, 8, mtime=0)), len(gzip.compress(body, 9, mtime=0)))
+        self.write("index.html", body)
+        self.assertEqual(sm.first_load(self.root, BASE), {"index.html": len(gzip.compress(body, 9, mtime=0))})
+
     def test_the_sizes_are_compressed_sizes(self):
         self.write("index.html", "<p>" + "a" * 5000)
         self.assertLess(sm.first_load(self.root, BASE)["index.html"], 200)
@@ -139,7 +158,7 @@ class Main(Site):
         code, out = self.run_main()
         self.assertEqual(code, 0)
         self.assertIn("dead anchors: 0 (pass mark 0)", out)
-        self.assertIn("Site metrics passed", out)
+        self.assertEqual(out.splitlines()[-1], "Site metrics passed")
 
     def test_one_dead_anchor_fails_and_is_named(self):
         self.write("index.html", "<a href=#gone>x</a>")
@@ -147,14 +166,14 @@ class Main(Site):
         self.assertEqual(code, 1)
         self.assertIn("dead anchors: 1 (pass mark 0)", out)
         self.assertIn("  - index.html: #gone", out)
-        self.assertIn("Site metrics FAILED", out)
+        self.assertEqual(out.splitlines()[-1], "Site metrics FAILED")
 
     def test_a_stylesheet_over_the_budget_fails(self):
         self.write("index.html", "<link rel=stylesheet href=/a.css>")
         self.write("a.css", os.urandom(sm.FIRST_LOAD_BUDGET))  # random bytes do not compress
         code, out = self.run_main()
         self.assertEqual(code, 1)
-        self.assertIn("Site metrics FAILED", out)
+        self.assertEqual(out.splitlines()[-1], "Site metrics FAILED")
 
     def test_exactly_the_budget_passes_and_one_byte_more_fails(self):
         self.write("index.html", "<p>")
@@ -174,7 +193,56 @@ class Main(Site):
     def test_no_home_page_is_an_error_not_a_pass(self):
         with self.assertRaises(SystemExit) as stop:
             self.run_main()
-        self.assertIn("no built home page", str(stop.exception.code))
+        self.assertEqual(str(stop.exception.code), f"FAIL: no built home page in {self.root}")
+
+    def test_each_file_is_listed_with_its_size_for_a_reader_to_see(self):
+        home = self.write("index.html", "<link rel=stylesheet href=/a.css>")
+        self.write("a.css", FirstLoad.CSS)
+        sizes = sm.first_load(self.root, BASE)
+        _, out = self.run_main()
+        self.assertIn(f"  - index.html: {sizes['index.html']}\n  - a.css: {sizes['a.css']}\n", out)
+        self.assertIn(f"first-load bytes: {sum(sizes.values())} ", out)
+
+
+class AsAScript(Site):
+    """The command the gate runs: its exit code and its output are what a reader and CI see."""
+
+    SCRIPT = REPO / "scripts" / "site_metrics.py"
+
+    def run_script(self, *args, cwd=None):
+        return subprocess.run([sys.executable, str(self.SCRIPT), *args], cwd=cwd or self.root,
+                              capture_output=True, text=True, timeout=60)
+
+    def test_a_passing_site_exits_0_and_a_failing_one_exits_1(self):
+        self.write("index.html", "<h2 id=a>x</h2><a href=#a>x</a>")
+        ok = self.run_script(str(self.root))
+        self.assertEqual((ok.returncode, ok.stdout.splitlines()[-1]), (0, "Site metrics passed"))
+        self.write("bad/index.html", "<a href=#gone>x</a>")
+        bad = self.run_script(str(self.root))
+        self.assertEqual((bad.returncode, bad.stdout.splitlines()[-1]), (1, "Site metrics FAILED"))
+
+    def test_with_no_argument_it_reads_public_in_the_current_directory(self):
+        self.write("public/index.html", "<p>hi")
+        done = self.run_script()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("  - index.html: ", done.stdout)
+
+    def test_with_no_argument_and_no_public_folder_it_fails_naming_it(self):
+        done = self.run_script()
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(done.stderr.strip(), "FAIL: no built home page in public")
+
+    def test_it_finds_check_build_beside_itself_whatever_else_is_on_the_path(self):
+        # Another check_build.py first on the path must not win over the one beside the script.
+        self.write("check_build.py", "DECOY = True\n")
+        code = ("import importlib.util as u, sys; sys.path.insert(0, '');"
+                f"s = u.spec_from_file_location('site_metrics_probe', {str(self.SCRIPT)!r});"
+                "m = u.module_from_spec(s); s.loader.exec_module(m);"
+                "print(m.check_build.__file__)")
+        done = subprocess.run([sys.executable, "-c", code], cwd=self.root, capture_output=True,
+                              text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(Path(done.stdout.strip()).resolve(), (REPO / "scripts" / "check_build.py").resolve())
 
 
 class GateRunsIt(unittest.TestCase):
