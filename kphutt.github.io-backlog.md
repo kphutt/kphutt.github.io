@@ -19,13 +19,11 @@ Next ID: KP-17
 - KP-12: write one plain sentence naming the kind of identity work for the home page
 - KP-13: say yes, edit or no to the held home-page essay and posts-page intro edits
 - KP-14: run `python scripts/apply_infra.py` so the lodestar, explainers and Bluesky handle record ids can be read from the live zone
-- KP-16: say yes to the mutation check on `scripts/site_metrics.py` in #122
 
 ## In progress
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-16 | Metrics that drive decisions | maintainer | [#122](https://github.com/kphutt/kphutt.github.io/pull/122) gates every build on two numbers, dead anchors and first-load bytes, with their baselines and the decision they made in `docs/metrics.md`. Its review findings are fixed, and a mutation check on `scripts/site_metrics.py` is the last proof before merge. | Waiting on: the maintainer's yes to run that mutation check on their own machine, since it is CPU work, unless a workflow that runs it on GitHub merges first; then the agent runs it on the changed lines, gets a final review and merges | The numbers are recorded with their baselines, and one real decision has been made with them |
 
 ## Blocked
 
