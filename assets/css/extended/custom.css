@@ -28,3 +28,12 @@
 body:not(.list) {
     background: var(--code-bg);
 }
+
+/*
+  Room above a heading reached by its link, such as the Projects menu item
+  (/#what-ive-been-building). Without it the browser puts the heading flush against the
+  top edge of the window, which reads as cut off.
+*/
+.md-content :is(h2, h3, h4)[id] {
+    scroll-margin-top: 24px;
+}

@@ -129,6 +129,17 @@ ignoreFiles = ['[\\/]content[\\/]LICENSE$']
     url = "/posts/"
     weight = 10
 
+  # The project table sits at the bottom of the home page, below a long essay, so a
+  # visitor who came to see the work had to scroll past all of it to find out it exists.
+  # This puts it one click away from every page. The fragment is the id Hugo generates
+  # from the "What I've Been Building" heading in content/_index.md: rename that heading
+  # and this link lands at the top of the page instead.
+  [[menu.main]]
+    identifier = "projects"
+    name = "Projects"
+    url = "/#what-ive-been-building"
+    weight = 20
+
 # llms.txt is a plain-text index of the site aimed at language models: a title, a short
 # summary, then links. The theme ships the output format and a template; this declares the
 # format and asks for it on the home page. layouts/_default/llms.txt overrides the theme's
