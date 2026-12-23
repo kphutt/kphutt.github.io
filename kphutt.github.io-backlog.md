@@ -39,7 +39,6 @@ Next ID: KP-21
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-18 | Keep the two Hugo pins from drifting apart | agent | `mise.toml` and `HUGO_VERSION` in `.github/workflows/hugo.yml` each pin Hugo, and `mise.toml` and `AGENTS.md` say they must match, but nothing checks it. If one moves alone, the local check grades a build GitHub never makes. | Start from the `infra` job in `.github/workflows/hugo.yml`, which already reads its OpenTofu version from `mise.toml` | Changing `hugo-extended` in `mise.toml` alone either changes the Hugo the `site` job installs or fails a test in `scripts/` |
 | KP-19 | Test the smoke test's failure cases | agent | `scripts/smoke.py` decides whether a new revision gets traffic, and no test in `scripts/` runs it. Only a real defect in a build ever makes one of its checks fail, so a check that stopped failing would go unnoticed. | Start from `scripts/smoke.py`; if `main()` needs splitting to be tested, keep its checks and messages the same | `python -m unittest discover -s scripts -p "test_*.py"` includes tests that run the smoke checks against a local stub server and see them fail for a missing security header, a sitemap page that answers 404, a stylesheet linked by an absolute URL and a wrong `/posts` redirect |
 
 ## Needs definition
