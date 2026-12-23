@@ -37,3 +37,18 @@ body:not(.list) {
 .md-content :is(h2, h3, h4)[id] {
     scroll-margin-top: 24px;
 }
+
+/*
+  404 page on a narrow screen.
+
+  PaperMod sizes the 404 text at a fixed 160px and centres it in an absolutely placed box.
+  At 320px wide, where the three digits are wider than the screen in some fonts, the text
+  breaks into two lines. The box centres them, so the extra line spills upward over the
+  header and the "Posts" link cannot be tapped. Scaling the size with the screen width
+  keeps "404" on one line. On a short screen, such as a phone held sideways, the text is
+  tall enough to reach the header too, so the size also scales with the height. From 445px
+  in both directions the cap is the theme's own 160px, so larger screens look the same.
+*/
+.not-found {
+    font-size: min(160px, 36vw, 36vh);
+}

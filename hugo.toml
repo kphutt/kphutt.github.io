@@ -123,11 +123,19 @@ ignoreFiles = ['[\\/]content[\\/]LICENSE$']
   relMeOnly = ["https://infosec.exchange/@kphutt"]
 
 [menu]
+  # The explainers live on their own subdomain, so this is a plain link out: same tab, like
+  # the other items. The weights set the order: Explainers, Projects, Posts.
+  [[menu.main]]
+    identifier = "explainers"
+    name = "Explainers"
+    url = "https://explainers.kphutt.com/"
+    weight = 10
+
   [[menu.main]]
     identifier = "posts"
     name = "Posts"
     url = "/posts/"
-    weight = 10
+    weight = 30
 
   # The project table sits at the bottom of the home page, below a long essay, so a
   # visitor who came to see the work had to scroll past all of it to find out it exists.
