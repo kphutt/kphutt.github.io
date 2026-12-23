@@ -16,9 +16,9 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
     them after review, and CI only deploys images. See `infra/README.md`.
   - `scripts/smoke.py`: run against a container or a Cloud Run candidate before it gets
     traffic.
-- Explorables: standalone interactive pages at `explainables.kphutt.com`, built and deployed
-  from their own repository, `kphutt/explorables`. Their Cloud Run service and its domain,
-  DNS, alerts and deploy identity are in `infra/` here. See "Explorables" below.
+- Explainers: standalone interactive pages at `explainers.kphutt.com`, built and deployed
+  from their own repository, `kphutt/explainers`. Their Cloud Run service and its domain,
+  DNS, alerts and deploy identity are in `infra/` here. See "Explainers" below.
 
 ## Key Decisions
 - Single homepage does the heavy lifting; posts accrete under `content/posts/`
@@ -26,7 +26,7 @@ Personal website for Karsten Huttelmaier. Hugo static site, served from Cloud Ru
   output outlived it in working trees by four months)
 - PaperMod theme with custom homepage layout override (`layouts/index.html`)
 - No JavaScript at all on `kphutt.com`, inline or otherwise. No build tools beyond Hugo.
-  Interactive pages go to explainables.kphutt.com, on their own origin, from `kphutt/explorables`.
+  Interactive pages go to explainers.kphutt.com, on their own origin, from `kphutt/explainers`.
 - Content is markdown. Structure is in the content, not the theme.
 
 ## Commands
@@ -168,8 +168,8 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
 - `layouts/partials/templates/schema_json.html` writes the JSON-LD. The author is one Person,
   `https://kphutt.com/#person`, described on the home page from `params.description` and
   `[params.schema]` in `hugo.toml`, and referenced by that @id everywhere else on this site.
-  The owner's other sites, such as explainables.kphutt.com, can reference the same @id from
-  their own repositories, and explainables.kphutt.com does.
+  The owner's other sites, such as explainers.kphutt.com, can reference the same @id from
+  their own repositories, and explainers.kphutt.com does.
   `params.schema.sameAs` lists the profiles that show real work; `llms.txt` prints the same list.
   `params.schema.relMeOnly` lists profiles that only verify with `rel="me"` and are not claimed
   as the same person. The head partial emits `rel="me"` for both lists.
@@ -189,26 +189,28 @@ CSP copy would be a second policy to keep in step. Add or change a header in `se
   failure as above.
   DNSSEC is enabled, which closes most of the path CAA would defend.
 
-## Explorables
+## Explainers
 Standalone interactive pages: JavaScript, SVG, toggles and static files, nothing that runs on
-a server. They are served from `https://explainables.kphutt.com/<slug>/`. The old host,
-`explorables.kphutt.com`, answers with a 301 to the same path here.
+a server. They are served from `https://explainers.kphutt.com/<slug>/`. The same service
+also answers at `explainables.kphutt.com`, the previous name, and the oldest host,
+`explorables.kphutt.com`, answers with a 301 to the same path on `explainables.kphutt.com`.
 
 **Why a separate origin.** `kphutt.com`'s policy is `script-src 'none'`, and
 `scripts/check_build.py` fails any script. Putting script under a path on `kphutt.com` would
 share its origin and mean loosening that gate. A subdomain is a separate origin to the
-browser, so the main site keeps its policy and gate unchanged, and nothing an explorable runs
+browser, so the main site keeps its policy and gate unchanged, and nothing an explainer runs
 can reach the main site's pages.
 
 **Where they live.** The pages, their gate, their header policy, their container and their
-blue-green deploy and rollback are in `kphutt/explorables`, which has its own `AGENTS.md`.
-Add or change an explorable there.
+blue-green deploy and rollback are in `kphutt/explainers`, which has its own `AGENTS.md`.
+Add or change an explainer there.
 
 **What stays here** is the infrastructure, in one OpenTofu state with the rest of the zone:
 the `explorables` Cloud Run service and its public access (`infra/explorables.tf`), the
-domain mapping, the DNS record (`infra/dns.tf`), the uptime and certificate alerts
-(`infra/uptime.tf`), the cost cutoff's cover of it (`infra/cost-cutoff.tf`), and the
-explorables repository's own deploy identity (`infra/explorables-repo.tf`). That identity
+domain mappings, the DNS records (`infra/dns.tf`), the uptime and certificate alerts
+(`infra/uptime.tf`; `explainers.kphutt.com` has no check of its own yet), the cost cutoff's
+cover of it (`infra/cost-cutoff.tf`), and the
+Explainers repository's own deploy identity (`infra/explorables-repo.tf`). That identity
 can push only to the explorables image repository and deploy only the explorables service;
 this repository's deployer has no rights on it. Change any of it here, through review and
 `scripts/apply_infra.py` (`infra/README.md`).

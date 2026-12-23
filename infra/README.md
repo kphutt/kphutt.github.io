@@ -342,7 +342,7 @@ The guards:
 A second Cloud Run service, `explorables`, serves `explainables.kphutt.com` and
 `explainers.kphutt.com` (the old name, `explorables.kphutt.com`, 301s to
 `explainables.kphutt.com`), on its own origin
-so the site keeps `script-src 'none'` (`AGENTS.md`, "Explorables"). Its pages, gate,
+so the site keeps `script-src 'none'` (`AGENTS.md`, "Explainers"). Its pages, gate,
 container, deploy and rollback are in their own repository, `kphutt/explainers`. Its
 infrastructure is here, in the same state as the zone. The service has the site's shape:
 scale to zero, the same instance cap, the same explicit TCP startup probe and the site's
@@ -352,7 +352,7 @@ watch its `robots.txt`.
 Its mapping asks for one CNAME to `ghs.googlehosted.com`, like `www`, because
 `kphutt.com` is already verified. That record is in `dns.tf`'s service list, DNS only.
 
-`explainables.kphutt.com` is the same service under its new name: a second domain mapping
+`explainables.kphutt.com` is the same service under its second name: a second domain mapping
 onto it, a DNS-only CNAME and its own uptime check (all in `explorables.tf`, `dns.tf` and
 `uptime.tf`). The cloud ids keep the name `explorables`. The old name stays mapped.
 
