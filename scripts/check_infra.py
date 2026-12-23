@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check infra/ offline: formatting, validity, and the plan tests.
 
-Runs in CI (the `infra` job in .github/workflows/hugo.yml) and at pre-push when infra/
-changed (.pre-commit-config.yaml). First three static rules: the deploy workflows only use
+Runs in CI (the `infra` job in .github/workflows/hugo.yml), and by hand as a manual-stage
+hook (.pre-commit-config.yaml). First three static rules: the deploy workflows only use
 registry commands the deployer's role allows, they never name a revision (so OpenTofu can
 change either service's template after a deploy), and Cloudflare records are held to two
 files: the production records (the live site at kphutt.com and www, and email) only in

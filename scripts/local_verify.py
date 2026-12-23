@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run the CI build gate locally, on the same terms CI runs it.
 
-Dispatched by pre-commit at the pre-push stage (.pre-commit-config.yaml). The point is
+A manual-stage pre-commit hook (.pre-commit-config.yaml), so it runs when asked, not at
+push; the `site` job runs the same checks on GitHub before any merge. The point is
 that this file adds no checks of its own -- it runs the two build commands from the `site`
 job in .github/workflows/hugo.yml verbatim:
 

@@ -93,13 +93,13 @@ jobs:
         run: python3 scripts/check_build.py public | tee "${{ runner.temp }}/check.txt"
 
       # The gate's own tests (the header floor, the feature-off list, the infra checks).
-      # scripts/local_verify.py runs the same command before a push; CI has to as well, or a
-      # push that skipped the local hook reaches main with these tests never having run.
+      # scripts/local_verify.py runs the same command when run by hand; only this step is
+      # sure to run, so a change cannot reach main with these tests never having run.
       - name: Run the gate unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py"
 
       # A broken backlog table fails here, before merge. scripts/local_verify.py runs the
-      # same command before a push.
+      # same command when run by hand.
       - name: Check the backlog files
         run: python3 scripts/check_backlog.py kphutt.github.io KP
 
@@ -157,7 +157,7 @@ jobs:
           if-no-files-found: error
 
   # infra/ offline: formatting, validity and the plan tests (mocked providers, so no GCP
-  # access and no credentials). The same script runs at pre-push when infra/ changes.
+  # access and no credentials). The same script is a manual pre-commit hook.
   infra:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
