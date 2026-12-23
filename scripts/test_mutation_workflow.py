@@ -14,7 +14,11 @@ COMMAND = 'python skills-checkout/scripts/mutation/mutate.py "$FILE" --base orig
 class MutationWorkflow(unittest.TestCase):
     def test_only_a_manual_trigger_with_a_file_input(self):
         self.assertRegex(WORKFLOW, r"(?m)^on:\n  workflow_dispatch:\n    inputs:\n      file:\n")
-        self.assertEqual(re.findall(r"(?m)^  (push|pull_request\w*|schedule|workflow_run):", WORKFLOW), [])
+        on_block = re.search(r"(?ms)^on:\n(.*?)(?=^\w)", WORKFLOW).group(1)
+        self.assertEqual(re.findall(r"(?m)^  (\w+):", on_block), ["workflow_dispatch"])
+
+    def test_a_surviving_mutant_fails_the_run(self):
+        self.assertNotIn("continue-on-error", WORKFLOW)
 
     def test_permissions_are_read_only(self):
         self.assertRegex(WORKFLOW, r"(?m)^permissions:\n  contents: read\n\n")

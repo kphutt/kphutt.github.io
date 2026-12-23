@@ -99,7 +99,8 @@ It leaves a `.mutation/` folder, which is not committed.
 
 To run it on GitHub's runner instead of this machine, push the branch and start the manual workflow:
 `gh workflow run mutation.yml --ref <branch> -f file=scripts/NAME.py`. GitHub starts a workflow by hand
-only once its file is on `main`.
+only once its file is on `main`, and it runs the branch's own copy, so merge `main` into an older branch
+first.
 
 No mutation tool covers YAML or other config files. Prove a change to one with a test that reads the
 file, then alter each changed line by hand and show the test fails.
