@@ -9,7 +9,7 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-21
+Next ID: KP-22
 
 ## Needs the maintainer
 
@@ -39,6 +39,7 @@ Next ID: KP-21
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
+| KP-21 | Get told about new Hugo and OpenTofu releases | agent | Both are pinned in `mise.toml`, which Dependabot cannot read, so OpenTofu went four patch releases behind, each listing security fixes, with nothing saying so. The way to report them is settled in [the notes](kphutt.github.io-notes.md#decisions). | Start from `.github/dependabot.yml`: add a small Dockerfile that is never built, naming `ghcr.io/gohugoio/hugo` and `ghcr.io/opentofu/opentofu` at the versions in `mise.toml`, and point the `docker` entry at it too, with a comment that a bump changes both files | A unit test fails when a version in the new file differs from `mise.toml`, and the first weekly run after the merge opens a pull request for each tool that has a release at least 7 days old |
 | KP-19 | Test the smoke test's failure cases | agent | `scripts/smoke.py` decides whether a new revision gets traffic, and no test in `scripts/` runs it. Only a real defect in a build ever makes one of its checks fail, so a check that stopped failing would go unnoticed. | Start from `scripts/smoke.py`; if `main()` needs splitting to be tested, keep its checks and messages the same | `python -m unittest discover -s scripts -p "test_*.py"` includes tests that run the smoke checks against a local stub server and see them fail for a missing security header, a sitemap page that answers 404, a stylesheet linked by an absolute URL and a wrong `/posts` redirect |
 
 ## Needs definition
@@ -46,7 +47,6 @@ Next ID: KP-21
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
 | KP-10 | Pick a personal symbol for the favicon | maintainer | The maintainer wants a personal symbol in place of the favicon that `scripts/make_favicons.py` generates. No symbol has been picked, so nothing can be drawn yet. | Missing: one to three symbol ideas for an agent to draw as favicon options | A merged change to `kphutt.github.io-notes.md` § Decisions |
-| KP-20 | Report new releases of the pinned tools | agent | Hugo and OpenTofu are pinned in `mise.toml`, which no entry in `.github/dependabot.yml` reads, and the `docker` entry has opened no pull request for the server image since it was added. A pin that is merely old raises no error, so all three fell behind with nothing saying so. | Missing: why the `docker` entry opens nothing (its update log is under Insights, Dependency graph, Dependabot), and a pick between the ways to report a new Hugo or OpenTofu release, written as a Decision line with its source | A merged change to `kphutt.github.io-notes.md` § Decisions |
 
 ## How this file works
 
