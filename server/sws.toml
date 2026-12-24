@@ -148,7 +148,7 @@ headers.Content-Type = "text/plain; charset=utf-8"
 
 # Files whose names never change but whose content might: icons and the og-image.
 [[advanced.headers]]
-source = "/{favicon.ico,favicon.svg,favicon-16x16.png,favicon-32x32.png,apple-touch-icon.png,safari-pinned-tab.svg,og-image.png}"
+source = "/{favicon.ico,favicon.svg,favicon-16x16.png,favicon-32x32.png,apple-touch-icon.png,og-image.png}"
 headers.Cache-Control = "public, max-age=86400"
 
 # The stylesheet. Hugo puts a hash of its content in the file name, so a changed stylesheet
