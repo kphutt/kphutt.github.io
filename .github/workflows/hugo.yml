@@ -54,8 +54,8 @@ jobs:
           fetch-depth: 0
           # Hugo templates can read files in the project, so the token stays out of .git.
           persist-credentials: false
-      # mise.toml is the one place Hugo's version is written, so the local gate and this job
-      # cannot grade different builds. Same reader as the infra job's OpenTofu pin.
+      # This job reads Hugo's version from mise.toml, so the local gate and this job cannot
+      # grade different builds. Same reader as the infra job's OpenTofu pin.
       - name: Read the Hugo pin from mise.toml
         id: hugo_pin
         run: python3 -c 'import re; print("version=" + re.search(r"^hugo-extended\s*=\s*\"([^\"]+)\"", open("mise.toml").read(), re.M).group(1))' >> "$GITHUB_OUTPUT"
