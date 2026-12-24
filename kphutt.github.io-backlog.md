@@ -9,7 +9,7 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-22
+Next ID: KP-23
 
 ## Needs the maintainer
 
@@ -39,8 +39,7 @@ Next ID: KP-22
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-21 | Get told about new Hugo and OpenTofu releases | agent | Both are pinned in `mise.toml`, which Dependabot cannot read, so OpenTofu went four patch releases and Hugo four minor releases behind with nothing saying so. The way to report them is settled in [the notes](kphutt.github.io-notes.md#decisions). | Start from `.github/dependabot.yml`: add a root `tools.Dockerfile` that is never built, which the `docker` entry reads as it is, naming `ghcr.io/gohugoio/hugo` and `ghcr.io/opentofu/opentofu` at the versions in `mise.toml` (Hugo's tags start with `v`). Correct the entry's comment, since Dependabot applies its seven-day wait to Docker Hub images only, drop the `dependencies` label it cannot find in this repo, and add the hand check of static-web-server's releases to the backlog step in `AGENTS.md` | A unit test fails when a version in the new file differs from `mise.toml`, and the first weekly run after the merge opens a pull request for each tool with a newer release |
-| KP-19 | Test the smoke test's failure cases | agent | `scripts/smoke.py` decides whether a new revision gets traffic, and no test in `scripts/` runs it. Only a real defect in a build ever makes one of its checks fail, so a check that stopped failing would go unnoticed. | Start from `scripts/smoke.py`; if `main()` needs splitting to be tested, keep its checks and messages the same | `python -m unittest discover -s scripts -p "test_*.py"` includes tests that run the smoke checks against a local stub server and see them fail for a missing security header, a sitemap page that answers 404, a stylesheet linked by an absolute URL and a wrong `/posts` redirect |
+| KP-22 | Drop the Safari pinned-tab icon | agent | The theme no longer links `safari-pinned-tab.svg` ([#137](https://github.com/kphutt/kphutt.github.io/pull/137)), so no page uses the file the site still generates and serves. | Start from `scripts/make_favicons.py`: stop generating the file, delete it from `static/`, take it out of `server/sws.toml`, and correct the comments in `scripts/make_favicons.py` and `scripts/check_build.py` that say the theme links five icon files | `git ls-files static/safari-pinned-tab.svg` prints nothing, `git grep safari-pinned-tab -- server scripts` finds nothing, and the `site` job passes |
 
 ## Needs definition
 
