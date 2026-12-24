@@ -900,8 +900,8 @@ def main() -> int:
 
     # 4. Every internal reference must resolve to something in the build output.
     #
-    # The theme's head partial links five icon files by default. None of them existed, so
-    # every page load fired five 404s and the site had no tab icon -- for months, silently,
+    # The theme's head partial links a set of icon files by default. None of them existed, so
+    # every page load fired 404s and the site had no tab icon -- for months, silently,
     # because a missing static file is not a build error. Anything the built HTML points at
     # on this site should exist.
     missing = {}

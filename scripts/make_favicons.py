@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the site's favicon set into static/.
 
-The theme's head partial links five icon files by default. They were never created, so
-every page load fired five requests that 404'd and the site showed no icon in a browser
-tab. This script produces them from one definition, so the sizes cannot drift apart.
+The theme's head partial links a set of icon files by default. They were never created, so
+every page load fired requests that 404'd and the site showed no icon in a browser tab.
+This script produces them from one definition, so the sizes cannot drift apart.
 
 The mark is a single horizontal rule -- the same element that separates the domain on the
 social card.
@@ -74,22 +74,17 @@ def render(size: int) -> Image.Image:
 
 
 def bar_rect() -> tuple:
-    """The bar in a 0-100 viewBox, as (x, y, width, height). One definition, two SVGs."""
+    """The bar in a 0-100 viewBox, as (x, y, width, height)."""
     w, h = 100 * BAR_WIDTH, 100 * BAR_HEIGHT
     return round((100 - w) / 2, 3), round((100 - h) / 2, 3), round(w, 3), round(h, 3)
 
 
-def write_svgs() -> list:
-    """Write both SVG icons from the same constants as the rasters.
+def write_svg() -> Path:
+    """Write the SVG icon from the same constants as the rasters.
 
-    Two files rather than one, because they have opposite requirements: the favicon is
-    white on the dark tile, matching the PNGs, while the Safari pinned-tab mask must be a
-    solid black silhouette on transparency, since Safari discards the colour and refills
-    the shape with the user's accent colour.
-
-    Generated rather than hand-written so a change to BAR_WIDTH or BAR_HEIGHT reaches all
-    five icons at once. They were hand-written first, which meant three separate copies of
-    the same rectangle that nothing kept in agreement.
+    Generated rather than hand-written so a change to BAR_WIDTH or BAR_HEIGHT reaches
+    every icon at once. It was hand-written first, a separate copy of the same rectangle
+    that nothing kept in agreement.
     """
     x, y, w, h = bar_rect()
     r, g, b, _ = BG
@@ -102,15 +97,7 @@ def write_svgs() -> list:
         "</svg>\n",
         encoding="utf-8",
     )
-
-    mask = STATIC / "safari-pinned-tab.svg"
-    mask.write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
-        f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="black"/>\n'
-        "</svg>\n",
-        encoding="utf-8",
-    )
-    return [favicon, mask]
+    return favicon
 
 
 def rounded(img: Image.Image, radius_ratio: float = 0.18) -> Image.Image:
@@ -153,7 +140,7 @@ def main() -> int:
                     append_images=frames[:-1])
     written.append(ico)
 
-    written.extend(write_svgs())
+    written.append(write_svg())
 
     for path in written:
         print(f"  wrote {path.relative_to(STATIC.parent)} ({path.stat().st_size} bytes)")
