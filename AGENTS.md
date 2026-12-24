@@ -41,10 +41,14 @@ python scripts/fix_lock_constraints.py  # After a provider bump: fix the lock's 
 python scripts/smoke.py URL       # Smoke-test a running copy (pages, feeds, headers)
 ```
 
-Hugo is pinned in `mise.toml` only; the workflow's `site` job reads the version from there
+Hugo is pinned in `mise.toml`; the workflow's `site` job reads the version from there
 (`scripts/test_hugo_pin.py` pins that). The local check and the `site` job are the same gate run
 in two places: different Hugo versions render and minify differently, so a local
 build on the wrong version is not the build CI checked.
+
+`tools.Dockerfile` repeats the Hugo and OpenTofu versions so Dependabot can propose newer ones.
+When it does, check the release is seven days old, then set the same version in `mise.toml` in
+that pull request; `scripts/test_tool_versions.py` fails until the two match.
 
 ## Local checks
 This repo is public, so its full checks run on GitHub, and a push stays light.
