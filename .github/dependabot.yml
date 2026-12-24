@@ -30,8 +30,6 @@ updates:
           - "*"
     commit-message:
       prefix: "chore(actions)"
-    labels:
-      - dependencies
 
   # The theme. Weekly, which is a change of mind worth recording.
   #
@@ -51,8 +49,6 @@ updates:
       interval: weekly
     commit-message:
       prefix: "chore(theme)"
-    labels:
-      - dependencies
 
   # .pre-commit-config.yaml pins its hooks to a release; this keeps those pins current. Same
   # 7-day release-age delay as github-actions. Dependabot has no security updates for
@@ -65,11 +61,12 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(hooks)"
-    labels:
-      - dependencies
 
-  # The server image the Dockerfile pins by digest. Same 7-day release-age delay as the
-  # actions: a freshly pushed image waits a week before it is proposed.
+  # Two files: the server image Dockerfile pins by digest, and tools.Dockerfile, which names
+  # the Hugo and OpenTofu versions pinned in mise.toml. Dependabot reads release dates from
+  # Docker Hub only, and all three images are on ghcr.io, so the delay below does not hold a
+  # new release back: check its age before merging. While the server is on a beta, Dependabot
+  # proposes no newer one, because it only offers a tag that ends the same way.
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -78,8 +75,6 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(image)"
-    labels:
-      - dependencies
 
   # The OpenTofu providers pinned in infra/versions.tf and infra/.terraform.lock.hcl. A
   # provider bump changes what `tofu plan` proposes, so it gets the same review as any
@@ -102,8 +97,6 @@ updates:
           - "hashicorp/google-beta"
     commit-message:
       prefix: "chore(infra)"
-    labels:
-      - dependencies
 
   # uv, pinned with hashes in .github/ci-requirements.txt for the manual mutation workflow.
   # Same 7-day release-age delay as the others.
@@ -115,5 +108,3 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(ci)"
-    labels:
-      - dependencies
