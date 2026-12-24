@@ -142,6 +142,12 @@ class Smoke(unittest.TestCase):
         self.assert_fails(lambda s: s["/"].__setitem__(2, ""), "homepage links no stylesheet or icon",
                           "homepage links no fingerprinted stylesheet")
 
+    def test_a_linked_icon_or_preload_that_is_gone(self):
+        for rel in ("icon", "apple-touch-icon", "mask-icon", "preload"):
+            with self.subTest(rel):
+                self.assert_fails(lambda s: s["/"].__setitem__(2, HOME + f'<link rel="{rel}" href="/gone.svg">'),
+                                  "/gone.svg: status 404, expected 200")
+
     def test_a_path_that_should_not_answer(self):
         for path in ("/livez", "/readyz", "/metrics", "/.git/config"):
             with self.subTest(path):
