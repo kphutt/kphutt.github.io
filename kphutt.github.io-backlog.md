@@ -39,7 +39,7 @@ Next ID: KP-23
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
-| KP-22 | Drop the Safari pinned-tab icon | agent | The theme no longer links `safari-pinned-tab.svg` ([#137](https://github.com/kphutt/kphutt.github.io/pull/137)), so no page uses the file the site still generates and serves. | Start from `scripts/make_favicons.py`: stop generating the file, delete it from `static/`, take it out of `server/sws.toml`, and correct the comments there and in `scripts/check_build.py` that say the theme links five icon files | `git grep safari-pinned-tab -- static server scripts` finds nothing, and the `site` job passes |
+| KP-22 | Drop the Safari pinned-tab icon | agent | The theme no longer links `safari-pinned-tab.svg` ([#137](https://github.com/kphutt/kphutt.github.io/pull/137)), so no page uses the file the site still generates and serves. | Start from `scripts/make_favicons.py`: stop generating the file, delete it from `static/`, take it out of `server/sws.toml`, and correct the comments in `scripts/make_favicons.py` and `scripts/check_build.py` that say the theme links five icon files | `git ls-files static/safari-pinned-tab.svg` prints nothing, `git grep safari-pinned-tab -- server scripts` finds nothing, and the `site` job passes |
 
 ## Needs definition
 
