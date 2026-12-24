@@ -288,8 +288,11 @@ To run the step:
    finishes a feature, or moves a row out of On hold, start the sync PR's body with a short list
    of each, saying what changed and why.
 5. Re-order and add rows as needed, and raise the `Next ID` line in the same commit as any new ID.
-6. Run `python scripts/check_backlog.py kphutt.github.io KP`. It must exit 0.
-7. Open the PR. Its own body ends `Closes: none, <reason>`.
+6. While `Dockerfile` pins a beta of static-web-server, look at its
+   [releases](https://github.com/static-web-server/static-web-server/releases) and add a row if a
+   newer one is worth taking. Dependabot does not propose the next beta.
+7. Run `python scripts/check_backlog.py kphutt.github.io KP`. It must exit 0.
+8. Open the PR. Its own body ends `Closes: none, <reason>`.
 
 The rules for the rows themselves are at the bottom of the backlog file.
 
