@@ -2,7 +2,8 @@
 """Generate the site's favicon set into static/.
 
 The theme's head partial links a set of icon files by default. They were never created, so
-every page load fired requests that 404'd and the site showed no icon in a browser tab. This script produces them from one definition, so the sizes cannot drift apart.
+every page load fired requests that 404'd and the site showed no icon in a browser tab.
+This script produces them from one definition, so the sizes cannot drift apart.
 
 The mark is a single horizontal rule -- the same element that separates the domain on the
 social card.
