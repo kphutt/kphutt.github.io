@@ -120,6 +120,13 @@ class Smoke(unittest.TestCase):
                 self.assert_fails(lambda s: s.update({"/posts": [status, {**WANT, "Location": location}, ""]}),
                                   f"/posts: status {status} Location {location!r}, expected a redirect to exactly /posts/")
 
+    def test_a_security_header_with_a_wrong_value(self):
+        for path, label in (("/about/", "/about/"), ("/posts", "/posts redirect")):
+            for name, value in WANT.items():
+                with self.subTest(path=path, name=name):
+                    self.assert_fails(lambda s: s[path][1].update({name: "x"}),
+                                      f"{label}: {name} is 'x', expected {value!r}")
+
     def test_a_wrong_content_type(self):
         # Not "/": the sitemap lists it too, so its problem is reported twice.
         for path, want in (("/about/", "text/html"), ("/sitemap.xml", "application/xml"),
