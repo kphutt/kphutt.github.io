@@ -9,7 +9,7 @@ Open work for kphutt.github.io. Closed work is in [kphutt.github.io-archive.md](
 - Board: this file
 - Ask for work: [open an issue](https://github.com/kphutt/kphutt.github.io/issues/new/choose)
 
-Next ID: KP-23
+Next ID: KP-25
 
 ## Needs the maintainer
 
@@ -39,6 +39,8 @@ Next ID: KP-23
 
 | # | Item | Who | Description | Next step | Done when |
 |---|---|---|---|---|---|
+| KP-23 | Move OpenTofu to 1.13.13 | agent | Dependabot's [#139](https://github.com/kphutt/kphutt.github.io/pull/139) bumps OpenTofu, the tool that manages the site's hosting, from 1.13.9. It changes only `tools.Dockerfile`, so its version test fails until `mise.toml` matches. | Start from [#139](https://github.com/kphutt/kphutt.github.io/pull/139): set `opentofu` in `mise.toml` to 1.13.13 on that branch, and merge on or after 2026-12-29, when the [release](https://github.com/opentofu/opentofu/releases/tag/v1.13.13) is seven days old | On `main`, `git grep -l 1.13.13 -- mise.toml tools.Dockerfile` lists both files, and the `site` and `infra` jobs pass |
+| KP-24 | Move Hugo to 0.173.1 | agent | Dependabot's [#138](https://github.com/kphutt/kphutt.github.io/pull/138) bumps Hugo, which builds every page, from 0.169.0. It changes only `tools.Dockerfile`, so its version test fails until `mise.toml` matches. | Start from [#138](https://github.com/kphutt/kphutt.github.io/pull/138): set `hugo-extended` in `mise.toml` to 0.173.1 on that branch, compare the built site before and after with `scripts/compare_builds.py`, and merge on or after 2026-12-31, when the [release](https://github.com/gohugoio/hugo/releases/tag/v0.173.1) is seven days old | On `main`, `git grep -l 0.173.1 -- mise.toml tools.Dockerfile` lists both files, the `site` job passes, and the pull request explains every page the comparison lists as changed |
 
 ## Needs definition
 
